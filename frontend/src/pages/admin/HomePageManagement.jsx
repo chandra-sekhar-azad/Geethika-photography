@@ -1,14 +1,22 @@
 import { useState, useEffect } from 'react';
 import { fullUrl } from '../../lib/utils';
-import { Image, Upload, Save, X, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { API_BASE_URL } from '../../utils/api';
+import { Image, Upload, Save, X, Eye, EyeOff, Plus, Trash2, Edit2 } from 'lucide-react';
+
+const DEFAULT_HERO_IMAGE = '/assets/hero-bg.png';
+
+const resolveImageUrl = (url) => {
+  if (!url) return null;
+  return url.startsWith('http') ? url : fullUrl(url);
+};
 
 const HomePageManagement = () => {
   const [content, setContent] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
-  const [creatingType, setCreatingType] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
   const [formData, setFormData] = useState({
     section: '',
@@ -17,7 +25,8 @@ const HomePageManagement = () => {
     description: '',
     link_url: '',
     display_order: 0,
-    is_active: true
+    is_active: true,
+    image: null
   });
 
   useEffect(() => {
@@ -27,7 +36,7 @@ const HomePageManagement = () => {
   const fetchContent = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/homepage/admin/content`, {
+      const response = await fetch(`${API_BASE_URL}/api/homepage/admin/content`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -51,17 +60,15 @@ const HomePageManagement = () => {
       description: item.description || '',
       link_url: item.link_url || '',
       display_order: item.display_order || 0,
-      is_active: item.is_active
+      is_active: item.is_active,
+      image: null
     });
-    setPreviewImage(item.image_url
-      ? (item.image_url.startsWith('http') ? item.image_url : fullUrl(item.image_url))
-      : null);
+    setPreviewImage(resolveImageUrl(item.image_url));
     setShowModal(true);
   };
 
   const handleCreate = (contentType, section) => {
     setIsCreating(true);
-    setCreatingType(contentType);
     setEditingItem(null);
     setFormData({
       section: section,
@@ -70,7 +77,8 @@ const HomePageManagement = () => {
       description: '',
       link_url: '',
       display_order: 0,
-      is_active: true
+      is_active: true,
+      image: null
     });
     setPreviewImage(null);
     setShowModal(true);
@@ -86,7 +94,12 @@ const HomePageManagement = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isCreating && !formData.image) {
+      alert('Please select an image to upload.');
+      return;
+    }
 
+    setSaving(true);
     try {
       const token = localStorage.getItem('token');
       const submitData = new FormData();
@@ -99,7 +112,7 @@ const HomePageManagement = () => {
       submitData.append('title', formData.title);
       submitData.append('description', formData.description);
       submitData.append('link_url', formData.link_url);
-      submitData.append('display_order', formData.display_order);
+      submitData.append('display_order', formData.display_order || 0);
       submitData.append('is_active', formData.is_active);
 
       if (formData.image) {
@@ -107,8 +120,8 @@ const HomePageManagement = () => {
       }
 
       const url = isCreating
-        ? `${import.meta.env.VITE_API_URL}/api/homepage/admin/content`
-        : `${import.meta.env.VITE_API_URL}/api/homepage/admin/content/${editingItem.id}`;
+        ? `${API_BASE_URL}/api/homepage/admin/content`
+        : `${API_BASE_URL}/api/homepage/admin/content/${editingItem.id}`;
 
       const method = isCreating ? 'POST' : 'PUT';
 
@@ -123,7 +136,7 @@ const HomePageManagement = () => {
       const data = await response.json();
 
       if (data.success) {
-        alert(isCreating ? 'Content created successfully!' : 'Content updated successfully!');
+        alert(isCreating ? 'Hero banner created successfully!' : 'Hero banner updated successfully!');
         setShowModal(false);
         setEditingItem(null);
         setIsCreating(false);
@@ -134,6 +147,8 @@ const HomePageManagement = () => {
     } catch (error) {
       console.error(`Error ${isCreating ? 'creating' : 'updating'} content:`, error);
       alert(`Failed to ${isCreating ? 'create' : 'update'} content`);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -141,7 +156,7 @@ const HomePageManagement = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/homepage/admin/content/${item.id}`,
+        `${API_BASE_URL}/api/homepage/admin/content/${item.id}`,
         {
           method: 'PUT',
           headers: {
@@ -165,7 +180,7 @@ const HomePageManagement = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/homepage/admin/content/${id}`,
+        `${API_BASE_URL}/api/homepage/admin/content/${id}`,
         {
           method: 'DELETE',
           headers: {
@@ -187,11 +202,11 @@ const HomePageManagement = () => {
     }
   };
 
-  const groupedContent = {
-    banner: content.filter(c => c.content_type === 'banner'),
-    offer_card: content.filter(c => c.content_type === 'offer_card'),
-    testimonial: content.filter(c => c.content_type === 'testimonial')
-  };
+  const banners = content.filter(c => c.content_type === 'banner');
+  const activeHeroBanner = banners.find(c => c.is_active && c.image_url);
+  const liveHeroImageUrl = activeHeroBanner
+    ? resolveImageUrl(activeHeroBanner.image_url)
+    : DEFAULT_HERO_IMAGE;
 
   if (loading) {
     return (
@@ -212,12 +227,17 @@ const HomePageManagement = () => {
       </div>
 
       {/* Hero Banner Section */}
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Image className="w-5 h-5" />
-            Hero Banner
-          </h2>
+      <div className="bg-white rounded-lg shadow-md p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Image className="w-5 h-5" />
+              Hero Section Image
+            </h2>
+            <p className="text-sm text-gray-500 mt-1">
+              The active banner with the lowest display order is shown in the homepage hero section.
+            </p>
+          </div>
           <button
             onClick={() => handleCreate('banner', 'hero')}
             className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
@@ -226,16 +246,71 @@ const HomePageManagement = () => {
             Add Banner
           </button>
         </div>
+
+        {/* Currently Live Preview */}
+        <div className="border rounded-lg p-4 bg-gray-50 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <img
+            src={liveHeroImageUrl}
+            alt="Current Hero Section"
+            onError={(e) => { e.currentTarget.src = DEFAULT_HERO_IMAGE; }}
+            className="w-full sm:w-48 h-28 object-cover rounded-lg border bg-white"
+          />
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">
+                Currently Live on Homepage
+              </span>
+              {!activeHeroBanner && (
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  Default Fallback Image
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-gray-600 mt-2">
+              {activeHeroBanner
+                ? (activeHeroBanner.title || 'Custom hero banner image is active.')
+                : 'No custom hero banner is active. Upload a banner below to replace the default hero image.'}
+            </p>
+          </div>
+          {activeHeroBanner && (
+            <button
+              onClick={() => handleEdit(activeHeroBanner)}
+              className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors flex items-center gap-2 text-sm font-medium"
+            >
+              <Edit2 className="w-4 h-4" />
+              Change Image
+            </button>
+          )}
+        </div>
+
+        {/* Banner List */}
         <div className="space-y-4">
-          {groupedContent.banner.map((item) => (
-            <ContentCard
-              key={item.id}
-              item={item}
-              onEdit={handleEdit}
-              onToggleActive={toggleActive}
-              onDelete={handleDelete}
-            />
-          ))}
+          {banners.length === 0 ? (
+            <div className="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
+              <Image className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+              <p className="text-gray-600 font-medium">No custom hero banners uploaded yet</p>
+              <p className="text-sm text-gray-500 mt-1 mb-4">
+                Upload an image to customize the hero section on the homepage.
+              </p>
+              <button
+                onClick={() => handleCreate('banner', 'hero')}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
+              >
+                <Upload className="w-4 h-4" />
+                Upload Hero Image
+              </button>
+            </div>
+          ) : (
+            banners.map((item) => (
+              <ContentCard
+                key={item.id}
+                item={item}
+                onEdit={handleEdit}
+                onToggleActive={toggleActive}
+                onDelete={handleDelete}
+              />
+            ))
+          )}
         </div>
       </div>
 
@@ -335,7 +410,7 @@ const HomePageManagement = () => {
                   <input
                     type="number"
                     value={formData.display_order}
-                    onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value, 10) || 0 })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
                   />
                 </div>
@@ -358,10 +433,11 @@ const HomePageManagement = () => {
                 <div className="flex gap-3 pt-4">
                   <button
                     type="submit"
-                    className="flex-1 bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
+                    disabled={saving}
+                    className="flex-1 bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
                   >
                     <Save className="w-5 h-5" />
-                    Save Changes
+                    {saving ? 'Saving...' : 'Save Changes'}
                   </button>
                   <button
                     type="button"
@@ -387,14 +463,16 @@ const ContentCard = ({ item, onEdit, onToggleActive, onDelete }) => {
       <div className="flex gap-4">
         {item.image_url && (
           <img
-            src={item.image_url?.startsWith('http') ? item.image_url : fullUrl(item.image_url)}
-            alt={item.title}
+            src={resolveImageUrl(item.image_url)}
+            alt={item.title || 'Hero banner'}
             className="w-24 h-24 object-cover rounded-lg"
           />
         )}
         <div className="flex-1">
-          <h3 className="font-semibold text-gray-900">{item.title}</h3>
-          <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+          <h3 className="font-semibold text-gray-900">{item.title || 'Hero Banner'}</h3>
+          {item.description && (
+            <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+          )}
           <div className="flex items-center gap-2 mt-3">
             <span className="text-xs bg-gray-100 px-2 py-1 rounded">
               {item.content_type}
@@ -410,7 +488,7 @@ const ContentCard = ({ item, onEdit, onToggleActive, onDelete }) => {
             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
             title="Edit"
           >
-            <Image className="w-5 h-5" />
+            <Edit2 className="w-5 h-5" />
           </button>
           <button
             onClick={() => onToggleActive(item)}

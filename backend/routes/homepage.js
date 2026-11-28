@@ -1,9 +1,17 @@
 import express from 'express';
+import fs from 'fs';
 import HomepageContent from '../models/HomepageContent.js';
 import { authenticate, isAdmin } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
+import { uploadToCloudinary, deleteFromCloudinary } from '../config/cloudinary.js';
 import { logAdminAction } from '../middleware/auditLog.js';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache.js';
+
+const removeTempFile = (filePath) => {
+  if (filePath) {
+    fs.unlink(filePath, () => {});
+  }
+};
 
 const router = express.Router();
 
@@ -55,7 +63,10 @@ router.put('/admin/content/:id', authenticate, isAdmin, upload.single('image'), 
   try {
     const { id } = req.params;
     const existing = await HomepageContent.findById(id);
-    if (!existing) return res.status(404).json({ success: false, message: 'Content not found' });
+    if (!existing) {
+      removeTempFile(req.file?.path);
+      return res.status(404).json({ success: false, message: 'Content not found' });
+    }
 
     const { title, description, link_url, display_order, is_active } = req.body;
 
@@ -63,9 +74,21 @@ router.put('/admin/content/:id', authenticate, isAdmin, upload.single('image'), 
     if (title !== undefined) updates.title = title;
     if (description !== undefined) updates.description = description;
     if (link_url !== undefined) updates.link_url = link_url;
-    if (display_order !== undefined) updates.display_order = Number(display_order);
+    if (display_order !== undefined && display_order !== '') {
+      const parsedOrder = Number(display_order);
+      if (!Number.isNaN(parsedOrder)) updates.display_order = parsedOrder;
+    }
     if (is_active !== undefined) updates.is_active = is_active === 'true' || is_active === true;
-    if (req.file) updates.image_url = `/uploads/${req.file.filename}`;
+
+    if (req.file) {
+      if (existing.image_public_id) {
+        await deleteFromCloudinary(existing.image_public_id);
+      }
+      const uploadResult = await uploadToCloudinary(req.file, 'homepage');
+      removeTempFile(req.file.path);
+      updates.image_url = uploadResult.url;
+      updates.image_public_id = uploadResult.publicId;
+    }
 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ success: false, message: 'No fields to update' });
@@ -78,6 +101,7 @@ router.put('/admin/content/:id', authenticate, isAdmin, upload.single('image'), 
 
     res.json({ success: true, message: 'Content updated successfully', content });
   } catch (error) {
+    removeTempFile(req.file?.path);
     console.error('Error updating content:', error);
     res.status(500).json({ success: false, message: 'Failed to update content' });
   }
@@ -86,21 +110,40 @@ router.put('/admin/content/:id', authenticate, isAdmin, upload.single('image'), 
 // Create new homepage content
 router.post('/admin/content', authenticate, isAdmin, upload.single('image'), async (req, res) => {
   try {
-    const { section, content_type, title, description, link_url, display_order } = req.body;
+    const { section, content_type, title, description, link_url, display_order, is_active } = req.body;
     if (!section || !content_type) {
+      removeTempFile(req.file?.path);
       return res.status(400).json({ success: false, message: 'Section and content type are required' });
     }
 
-    const image_url = req.file ? `/uploads/${req.file.filename}` : null;
+    let image_url = null;
+    let image_public_id = null;
+    if (req.file) {
+      const uploadResult = await uploadToCloudinary(req.file, 'homepage');
+      removeTempFile(req.file.path);
+      image_url = uploadResult.url;
+      image_public_id = uploadResult.publicId;
+    }
 
+    const parsedOrder = Number(display_order);
     const content = await HomepageContent.create({
-      section, content_type, title, description, image_url, link_url,
-      display_order: display_order || 0,
+      section,
+      content_type,
+      title,
+      description,
+      image_url,
+      image_public_id,
+      link_url,
+      display_order: Number.isNaN(parsedOrder) ? 0 : parsedOrder,
+      is_active: is_active !== undefined ? (is_active === 'true' || is_active === true) : true,
     });
 
     await logAdminAction(req, 'CREATE', 'homepage_content', content._id, section);
+    invalidateCache((key) => key.includes('/api/homepage/content'));
+
     res.status(201).json({ success: true, message: 'Content created successfully', content });
   } catch (error) {
+    removeTempFile(req.file?.path);
     console.error('Error creating content:', error);
     res.status(500).json({ success: false, message: 'Failed to create content' });
   }
@@ -111,6 +154,10 @@ router.delete('/admin/content/:id', authenticate, isAdmin, async (req, res) => {
   try {
     const existing = await HomepageContent.findById(req.params.id);
     if (!existing) return res.status(404).json({ success: false, message: 'Content not found' });
+
+    if (existing.image_public_id) {
+      await deleteFromCloudinary(existing.image_public_id);
+    }
 
     await HomepageContent.findByIdAndDelete(req.params.id);
     await logAdminAction(req, 'DELETE', 'homepage_content', req.params.id, existing.section);

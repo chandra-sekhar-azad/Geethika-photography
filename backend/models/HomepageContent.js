@@ -6,6 +6,7 @@ const homepageContentSchema = new mongoose.Schema({
   title: { type: String, default: null },
   description: { type: String, default: null },
   image_url: { type: String, default: null },
+  image_public_id: { type: String, default: null },
   link_url: { type: String, default: null },
   display_order: { type: Number, default: 0 },
   is_active: { type: Boolean, default: true },

@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fullUrl } from '../lib/utils';
+import { API_BASE_URL } from '../utils/api';
+
+const DEFAULT_HERO_IMAGE = '/assets/hero-bg.png';
 
 const HeroBanner = () => {
   const navigate = useNavigate();
-  const [bgImage, setBgImage] = useState('/assets/hero-bg.png');
+  const [bgImage, setBgImage] = useState(DEFAULT_HERO_IMAGE);
 
   useEffect(() => {
     const fetchBanner = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/homepage/content`);
+        const response = await fetch(`${API_BASE_URL}/api/homepage/content`);
         const data = await response.json();
         if (data.success && data.content?.hero_banner?.image_url) {
           const imgUrl = data.content.hero_banner.image_url;
@@ -22,6 +25,12 @@ const HeroBanner = () => {
     fetchBanner();
   }, []);
 
+  const handleImageError = () => {
+    if (bgImage !== DEFAULT_HERO_IMAGE) {
+      setBgImage(DEFAULT_HERO_IMAGE);
+    }
+  };
+
   return (
     <section className="relative w-full h-[60vh] overflow-hidden">
       {/* === MOBILE / TABLET: image as full centered background === */}
@@ -29,6 +38,7 @@ const HeroBanner = () => {
         <img 
           src={bgImage} 
           alt="Hero Background"
+          onError={handleImageError}
           className="w-full h-full object-cover object-[75%_center]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent" />
@@ -43,6 +53,7 @@ const HeroBanner = () => {
           <img 
             src={bgImage} 
             alt="Hero Background"
+            onError={handleImageError}
             className="w-full h-full object-cover object-[center_25%]"
           />
           {/* Soft left-edge blend */}
