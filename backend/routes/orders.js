@@ -8,6 +8,7 @@ import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 import WhatsAppTemplate from '../models/WhatsAppTemplate.js';
 import { sendWhatsAppMessage } from '../config/whatsapp.js';
+import { sendOrderConfirmationEmail, sendAdminNewOrderEmail } from '../config/email.js';
 import { replaceTemplatePlaceholders } from '../utils/templateParser.js';
 import razorpay from '../config/razorpay.js';
 import crypto from 'crypto';
@@ -101,6 +102,21 @@ Need help? Reply to this message or call +91 9492686421.`.trim();
   } catch (err) {
     console.error('Error sending order placed WhatsApp notification:', err.message);
   }
+};
+
+/**
+ * Triggers customer (WhatsApp + Email) and admin (Email) notifications for a confirmed order
+ */
+const notifyOrderConfirmed = (order) => {
+  sendOrderPlacedWhatsApp(order).catch((err) =>
+    console.error('WhatsApp order notification error:', err)
+  );
+  sendOrderConfirmationEmail(order).catch((err) =>
+    console.error('Customer order confirmation email error:', err)
+  );
+  sendAdminNewOrderEmail(order).catch((err) =>
+    console.error('Admin new order email error:', err)
+  );
 };
 
 // Create Razorpay Order
@@ -208,10 +224,8 @@ router.post('/verify-razorpay-payment', authenticate, async (req, res) => {
 
     console.log('✅ Razorpay payment verified for order:', order.order_number);
 
-    // Send WhatsApp notification to user asynchronously
-    sendOrderPlacedWhatsApp(order).catch((err) =>
-      console.error('WhatsApp order notification error:', err)
-    );
+    // Send customer (WhatsApp + Email) and admin (Email) notifications asynchronously
+    notifyOrderConfirmed(order);
 
     res.json({ success: true, message: 'Payment verified successfully', order });
   } catch (error) {
@@ -243,10 +257,8 @@ router.post('/test-payment/:orderId', async (req, res) => {
 
     console.log('✅ Test payment processed for order:', order.order_number);
 
-    // Send WhatsApp notification to user asynchronously
-    sendOrderPlacedWhatsApp(order).catch((err) =>
-      console.error('WhatsApp order notification error:', err)
-    );
+    // Send customer (WhatsApp + Email) and admin (Email) notifications asynchronously
+    notifyOrderConfirmed(order);
 
     res.json({ success: true, message: 'Test payment successful', order });
   } catch (error) {
@@ -418,9 +430,7 @@ router.patch('/:id/payment', async (req, res) => {
     );
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
-    sendOrderPlacedWhatsApp(order).catch((err) =>
-      console.error('WhatsApp order notification error:', err)
-    );
+    notifyOrderConfirmed(order);
 
     res.json({ message: 'Payment updated successfully', order });
   } catch (error) {
