@@ -47,7 +47,7 @@ const studio = [
 
 function imageUrl(path) {
   if (!path) return undefined;
-  if (path.startsWith('http')) return path;
+  if (path.startsWith('http') || path.startsWith('/assets/')) return path;
   return new URL(path, API_BASE_URL + '/').href;
 }
 
@@ -81,20 +81,21 @@ export default function HomePage() {
 
         if (contentRes.ok) {
           const data = await contentRes.json();
-          const apiSlides = [];
-          const hero = data.content?.hero_banner;
-          if (hero?.image_url) {
-            apiSlides.push({
-              id: hero._id || 'hero',
-              tag: 'Featured',
-              title: hero.title || defaultSlides[0].title,
-              subtitle: hero.description || defaultSlides[0].subtitle,
-              cta: 'Shop Now',
-              path: hero.link_url || '/shop',
-              image: imageUrl(hero.image_url),
-              bg: defaultSlides[0].bg,
-            });
-          }
+          const rawBanners = Array.isArray(data.content?.banners) && data.content.banners.length > 0
+            ? data.content.banners
+            : (data.content?.hero_banner ? [data.content.hero_banner] : []);
+
+          const apiSlides = rawBanners.map((banner, idx) => ({
+            id: banner._id || `banner-${idx}`,
+            tag: idx === 0 ? 'Featured' : 'Special Offer',
+            title: banner.title || defaultSlides[idx % defaultSlides.length].title,
+            subtitle: banner.description || '',
+            cta: 'Shop Now',
+            path: banner.link_url || '/shop',
+            image: banner.image_url ? imageUrl(banner.image_url) : defaultSlides[idx % defaultSlides.length].image,
+            bg: defaultSlides[idx % defaultSlides.length].bg,
+          }));
+
           if (Array.isArray(data.content?.offers)) {
             data.content.offers.forEach((offer, idx) => {
               apiSlides.push({
@@ -109,16 +110,10 @@ export default function HomePage() {
               });
             });
           }
+
           if (apiSlides.length > 0) {
-            // Ensure at least 3 slides so the carousel always feels alive
-            const merged = [...apiSlides];
-            for (const fallback of defaultSlides) {
-              if (merged.length >= 3) break;
-              if (!merged.some((s) => s.path === fallback.path)) {
-                merged.push(fallback);
-              }
-            }
-            setSlides(merged);
+            setSlides(apiSlides);
+            setActiveSlide(0);
           }
         }
       } catch {

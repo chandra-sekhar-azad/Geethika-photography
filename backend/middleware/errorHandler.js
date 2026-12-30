@@ -1,6 +1,13 @@
 export const errorHandler = (err, req, res, next) => {
   console.error('Error:', err);
 
+  if (err.name === 'MulterError') {
+    return res.status(400).json({
+      error: err.message,
+      message: err.code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 25MB).' : err.message
+    });
+  }
+
   if (err.name === 'ValidationError') {
     return res.status(400).json({
       error: 'Validation Error',

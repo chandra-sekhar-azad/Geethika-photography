@@ -232,10 +232,10 @@ const HomePageManagement = () => {
           <div>
             <h2 className="text-xl font-semibold flex items-center gap-2">
               <Image className="w-5 h-5" />
-              Hero Section Image
+              Sliding Hero Banners
             </h2>
             <p className="text-sm text-gray-500 mt-1">
-              The active banner with the lowest display order is shown in the homepage hero section.
+              All active banners appear in the homepage sliding carousel, ordered by Display Order.
             </p>
           </div>
           <button

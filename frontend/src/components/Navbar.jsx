@@ -493,7 +493,7 @@ const Navbar = () => {
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Navigation menu"
               aria-expanded={isOpen}
-              className={`${storefrontHome ? '' : 'lg:hidden'} text-gray-900 p-1`}
+              className="lg:hidden text-gray-900 p-1"
             >
               {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -502,7 +502,7 @@ const Navbar = () => {
 
         {/* Mobile Menu Overlay */}
         {isOpen && (
-          <div className={`${storefrontHome ? '' : 'lg:hidden'} absolute top-full left-0 w-full bg-white border-b border-gray-100 py-6 px-4 animate-slide-up shadow-2xl overflow-y-auto max-h-[85vh] z-50`}>
+          <div className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 py-6 px-4 animate-slide-up shadow-2xl overflow-y-auto max-h-[85vh] z-50">
             <div className="flex flex-col space-y-2">
               {navLinks.map((link) => (
                 <div key={link.path}>

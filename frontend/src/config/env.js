@@ -1,10 +1,12 @@
 // Environment configuration
 // All Vite env variables must be prefixed with VITE_
 
+const defaultApiUrl = import.meta.env.DEV ? 'http://localhost:5000' : 'https://geethikadigitalworld.com';
+
 export const env = {
   // API Configuration
-  apiUrl: import.meta.env.VITE_API_URL || import.meta.env.BACKEND_URL || 'https://geethikadigitalworld.com',
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : (import.meta.env.BACKEND_URL ? `${import.meta.env.BACKEND_URL}/api` : 'https://geethikadigitalworld.com/api')),
+  apiUrl: import.meta.env.VITE_API_URL || import.meta.env.BACKEND_URL || defaultApiUrl,
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : (import.meta.env.BACKEND_URL ? `${import.meta.env.BACKEND_URL}/api` : `${defaultApiUrl}/api`)),
 
   // Razorpay
   razorpayKeyId: import.meta.env.VITE_RAZORPAY_KEY_ID || '',
