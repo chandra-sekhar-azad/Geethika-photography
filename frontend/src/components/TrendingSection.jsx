@@ -70,75 +70,81 @@ const TrendingSection = () => {
   }, [activeTab, allTrending]);
 
   return (
-    <section className="py-4 bg-[#F9F9F9]">
-      <div className="container-custom">
-        {/* Section Header */}
-        <div className="text-center mb-8 md:mb-12 lg:mb-16">
-          <h2 className="section-title">Curated for Your Special Moments</h2>
+    <section className="py-2">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-[clamp(16px,4vw,58px)]">
+        <div className="bg-[#FAF0E4] rounded-2xl p-5 sm:p-7">
+          {/* Section Header */}
+          <div className="text-center mb-6">
+            <h2 className="text-[clamp(18px,4.5vw,30px)] font-extrabold uppercase tracking-tight text-[#1f2937]">
+              Curated for Your Special Moments
+            </h2>
 
-          {/* Tabs — only show categories that have trending products */}
-          <div className="flex flex-wrap justify-center gap-3 mt-4 md:mt-6 lg:mt-8">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveTab(cat)}
-                className={`px-6 py-2 rounded-full font-body text-sm font-medium transition-all duration-300 ${
-                  activeTab === cat
-                    ? 'bg-[var(--color-primary)] text-white shadow-lg shadow-purple-200'
-                    : 'bg-white text-gray-500 border border-gray-100 hover:border-purple-200 hover:text-[var(--color-primary)]'
+            {/* Tabs — only show categories that have trending products */}
+            {categories.length > 1 && (
+              <div className="flex flex-wrap justify-center gap-2 mt-4">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveTab(cat)}
+                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                      activeTab === cat
+                        ? 'bg-[#1766ab] text-white shadow-sm'
+                        : 'bg-white text-[#374151] border border-[#eadcc8] hover:border-[#1766ab] hover:text-[#1766ab]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Products Grid */}
+          <div className="min-h-[240px]">
+            {initialLoading ? (
+              <div className="flex justify-center py-16">
+                <div className="w-10 h-10 border-4 border-[#d2e5f5] border-t-[#1766ab] rounded-full animate-spin" />
+              </div>
+            ) : (
+              <div
+                className={`transition-all duration-300 ease-out motion-reduce:transition-none ${
+                  gridVisible
+                    ? 'opacity-100 translate-y-0'
+                    : 'opacity-0 translate-y-2 pointer-events-none'
                 }`}
               >
-                {cat}
-              </button>
-            ))}
+                {products.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                    {products.map((product) => (
+                      <div
+                        key={product.id}
+                        className={products.length === 1 ? 'col-span-2 sm:col-span-1' : ''}
+                      >
+                        <SimpleProductCard
+                          product={product}
+                          onClick={() => navigate(`/product/${product.id}`)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-14 bg-white rounded-xl border border-[#eadcc8]">
+                    <p className="text-gray-500 text-sm">No products found in this category.</p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        </div>
 
-        {/* Products Grid */}
-        <div className="min-h-[280px] md:min-h-[360px] lg:min-h-[420px]">
-          {initialLoading ? (
-            <div className="flex justify-center py-20">
-              <div className="w-10 h-10 border-4 border-purple-200 border-t-[var(--color-primary)] rounded-full animate-spin" />
-            </div>
-          ) : (
-            <div
-              className={`transition-all duration-300 ease-out motion-reduce:transition-none ${
-                gridVisible
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-2 pointer-events-none'
-              }`}
+          {/* View All */}
+          <div className="text-center mt-6">
+            <button
+              onClick={() => navigate('/shop')}
+              className="inline-flex items-center justify-center px-7 py-2.5 rounded-full border border-[#1766ab] bg-white text-[#1766ab] font-semibold text-sm hover:bg-[#1766ab] hover:text-white transition-colors"
             >
-              {products.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8 lg:gap-14 px-4 md:px-10 lg:px-20 trending-cards">
-                  {products.map((product, index) => (
-                    <div
-                      key={product.id}
-                      className={`animate-slide-up motion-reduce:animate-none ${
-                        products.length === 1 ? 'col-span-2 md:col-span-1' : ''
-                      }`}
-                      style={{ animationDelay: `${index * 0.05}s` }}
-                    >
-                      <SimpleProductCard
-                        product={product}
-                        onClick={() => navigate(`/product/${product.id}`)}
-                      />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-20 bg-white rounded-xl shadow-sm">
-                  <p className="text-gray-400 font-body">No products found in this category.</p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* View All */}
-        <div className="text-center mt-8 md:mt-12 lg:mt-16">
-          <button onClick={() => navigate('/shop')} className="btn-outline">
-            Explore All Products
-          </button>
+              Explore All Products
+            </button>
+          </div>
         </div>
       </div>
     </section>

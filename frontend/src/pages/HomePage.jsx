@@ -215,9 +215,9 @@ export default function HomePage() {
     <div className="gd-home">
       <div className="gd-shell">
         <h1 className="sr-only">Geethika Digital World gift shop</h1>
+        <p className="gd-tagline">Products, Perfectly Personalized For You</p>
         <div className="gd-search-wrap" ref={searchBoxRef}>
           <form className="gd-search" onSubmit={search} role="search">
-            <Search size={20} aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -227,9 +227,9 @@ export default function HomePage() {
                 setShowDropdown(e.target.value.trim().length >= 2);
               }}
               aria-label="Search the gift shop"
-              placeholder="Search photo frames, mugs and personalised gifts"
+              placeholder="Search for Photo Frames, Mugs, Personalized Gifts"
             />
-            <button type="submit" aria-label="Submit search"><ArrowRight size={19} /></button>
+            <button type="submit" aria-label="Submit search"><Search size={19} /></button>
           </form>
 
           {showDropdown && query.trim().length >= 2 && (

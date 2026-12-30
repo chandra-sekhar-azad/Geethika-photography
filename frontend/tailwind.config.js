@@ -32,8 +32,9 @@ export default {
       },
       fontFamily: {
         sans: ['Outfit', 'Inter', 'sans-serif'],
-        display: ['Cormorant Garamond', 'Playfair Display', 'serif'],
+        display: ['Outfit', 'Inter', 'sans-serif'],
         body: ['Outfit', 'Inter', 'sans-serif'],
+        serif: ['Outfit', 'Inter', 'sans-serif'],
       },
       keyframes: {
         fadeIn: {

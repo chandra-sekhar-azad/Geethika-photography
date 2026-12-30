@@ -55,48 +55,44 @@ const ShopByOccasionSection = () => {
   };
 
   return (
-    <section className="py-4 bg-white">
-      <div className="container-custom">
+    <section className="py-2">
+      <div className="bg-[#FAF0E4] rounded-2xl p-5 sm:p-7">
         {/* Section Title */}
-        <div className="text-center mb-8 md:mb-12">
-          <p className="text-xs tracking-[0.3em] text-gray-400 font-bold mb-2">Find the perfect gift</p>
-          <h2 className="section-title !text-[clamp(20px,5.2vw,42px)] whitespace-nowrap">
+        <div className="text-center mb-6">
+          <h2 className="!text-[clamp(18px,4.8vw,30px)] font-extrabold uppercase tracking-tight text-[#1f2937] whitespace-nowrap">
             What would you like to make?
           </h2>
         </div>
 
-        {/* Circular Category Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 justify-items-center gap-4 sm:gap-6 md:gap-8 lg:gap-12">
-          {categories.map((category, index) => (
+        {/* 6-Column Square Rounded Category Cards (PrintShoppy style) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+          {categories.map((category) => (
             <button
               key={category.id}
               onClick={() => handleCategoryClick(category.slug || category.id)}
-              className="group flex flex-col items-center gap-4 transition-all duration-500 hover:-translate-y-2 animate-slide-up"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              className="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1"
             >
-              {/* Circular Image Container */}
-              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-white shadow-lg shadow-gray-200 transition-all duration-500 group-hover:shadow-[var(--color-primary-light)] group-hover:border-[var(--color-primary-light)]">
+              {/* Square Rounded Image Container */}
+              <div className="w-full aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#eadcc8] group-hover:shadow-md transition-shadow">
                 <img
                   src={
                     category.image_url
                       ? (category.image_url.startsWith('http') ? category.image_url : fullUrl(category.image_url))
-                      : (category.image || `https://via.placeholder.com/200`)
+                      : (category.image || `https://via.placeholder.com/300`)
                   }
                   alt={category.name}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
               {/* Category Name + Starting Price */}
-              <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                <p className="font-body text-sm font-semibold text-gray-700 transition-colors group-hover:text-[var(--color-primary)]">
-                  {category.name}
-                </p>
-                {category.starting_price !== null && category.starting_price !== undefined && category.starting_price !== '' && (
-                  <span className="text-xs font-semibold text-[var(--color-primary)] bg-purple-50 px-2 py-0.5 rounded-full whitespace-nowrap">
-                    From ₹{Number(category.starting_price).toLocaleString('en-IN')}
-                  </span>
-                )}
-              </div>
+              <p className="mt-2.5 text-sm font-bold text-[#111827] group-hover:text-[#1766ab] transition-colors leading-snug">
+                {category.name}
+              </p>
+              {category.starting_price !== null && category.starting_price !== undefined && category.starting_price !== '' && (
+                <span className="mt-0.5 text-xs font-semibold text-[#1766ab]">
+                  From ₹{Number(category.starting_price).toLocaleString('en-IN')}
+                </span>
+              )}
             </button>
           ))}
         </div>
