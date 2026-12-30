@@ -256,9 +256,9 @@ const Navbar = () => {
           </div>
 
           {/* Icons & Actions */}
-          <div className="flex items-center space-x-4">
-            {/* Notifications, Cart & Wishlist (Desktop) */}
-            <div className="hidden sm:flex items-center space-x-2">
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            {/* Notifications (all screens) + Cart & Wishlist (sm+) */}
+            <div className="flex items-center space-x-1 sm:space-x-2">
               {/* Notifications Dropdown */}
               <div className="relative notifications-dropdown-container">
                 <button 
@@ -282,7 +282,7 @@ const Navbar = () => {
                 </button>
 
                 {isNotificationsOpen && (
-                  <div className="absolute right-0 mt-4 w-80 bg-white rounded-3xl shadow-2xl border border-gray-100 p-2 animate-slide-up z-[60]">
+                  <div className="absolute -right-10 sm:right-0 mt-4 w-[calc(100vw-2rem)] max-w-80 sm:w-80 bg-white rounded-3xl shadow-2xl border border-gray-100 p-2 animate-slide-up z-[60]">
                     {/* Header */}
                     <div className="px-4 py-3 border-b border-gray-50">
                       <div className="flex justify-between items-center">
@@ -402,22 +402,24 @@ const Navbar = () => {
                 )}
               </div>
 
-              <Link to="/profile?tab=wishlist" className="p-2 text-gray-600 hover:text-[var(--color-primary)] relative">
-                <Heart className="w-5 h-5" />
-                {getWishlistCount() > 0 && (
-                  <span className="absolute top-1 right-1 bg-[var(--color-primary)] text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
-                    {getWishlistCount()}
-                  </span>
-                )}
-              </Link>
-              <Link to="/profile?tab=cart" className="p-2 text-gray-600 hover:text-[var(--color-primary)] relative">
-                <ShoppingCart className="w-5 h-5" />
-                {getCartCount() > 0 && (
-                  <span className="absolute top-1 right-1 bg-[var(--color-primary)] text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
-                    {getCartCount()}
-                  </span>
-                )}
-              </Link>
+              <div className="hidden sm:flex items-center space-x-2">
+                <Link to="/profile?tab=wishlist" className="p-2 text-gray-600 hover:text-[var(--color-primary)] relative">
+                  <Heart className="w-5 h-5" />
+                  {getWishlistCount() > 0 && (
+                    <span className="absolute top-1 right-1 bg-[var(--color-primary)] text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
+                      {getWishlistCount()}
+                    </span>
+                  )}
+                </Link>
+                <Link to="/profile?tab=cart" className="p-2 text-gray-600 hover:text-[var(--color-primary)] relative">
+                  <ShoppingCart className="w-5 h-5" />
+                  {getCartCount() > 0 && (
+                    <span className="absolute top-1 right-1 bg-[var(--color-primary)] text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
+                      {getCartCount()}
+                    </span>
+                  )}
+                </Link>
+              </div>
             </div>
 
             {/* Profile Dropdown (hidden on mobile; Profile is in BottomNav) */}

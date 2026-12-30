@@ -50,7 +50,7 @@
 .gd-rail-arrows button:hover { background: #fdf0dd; }
 .gd-product-rail { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; }
 .gd-product-rail::-webkit-scrollbar { display: none; }
-.gd-rail-card { flex: 0 0 calc(25% - 11px); scroll-snap-align: start; background: white; padding: 10px; border-radius: 14px; border: 1px solid #f3e4cf; }
+.gd-rail-card { flex: 0 0 calc(25% - 11px); min-width: 0; overflow: hidden; scroll-snap-align: start; background: white; padding: 10px; border-radius: 14px; border: 1px solid #f3e4cf; }
 .gd-product-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px; }
 .gd-product img, .gd-no-photo { width: 100%; aspect-ratio: 1.25; border-radius: 12px; object-fit: cover; background: white; }
 .gd-no-photo { display: grid; place-items: center; color: #62737b; }
