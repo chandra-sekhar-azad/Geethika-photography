@@ -174,7 +174,6 @@ router.post('/forgot-password',
       const otp = generateOTP();
       await storeOTP(email, otp, 'password-reset');
 
-      console.log(`\n🔐 Password Reset OTP for ${email}: ${otp}`);
 
       try {
         await sendOTPEmail(email, otp, 'password-reset');

@@ -4,6 +4,7 @@ import { Eye, EyeOff, Mail, Lock, User, ArrowRight, CheckCircle2, MapPin } from 
 import PhoneInput from '../components/PhoneInput';
 import { useAuth } from '../context/AuthContext';
 
+import { API_BASE_URL } from '../utils/api';
 const SignUpPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -55,7 +56,7 @@ const SignUpPage = () => {
     if (!validateStep2()) return;
     setIsSubmitting(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/register`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

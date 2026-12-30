@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 
+import { API_BASE_URL } from '../utils/api';
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -27,7 +28,7 @@ const Navbar = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/notifications`, {
+      const response = await fetch(`${API_BASE_URL}/api/notifications`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 401) {
@@ -47,7 +48,7 @@ const Navbar = () => {
   const handleMarkAllRead = async () => {
     try {
       const token = localStorage.getItem('token');
-      await fetch(`${import.meta.env.VITE_API_URL}/api/notifications/mark-read`, {
+      await fetch(`${API_BASE_URL}/api/notifications/mark-read`, {
         method: 'PATCH',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -62,7 +63,7 @@ const Navbar = () => {
     if (selectedIds.size === 0) return;
     try {
       const token = localStorage.getItem('token');
-      await fetch(`${import.meta.env.VITE_API_URL}/api/notifications`, {
+      await fetch(`${API_BASE_URL}/api/notifications`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ ids: Array.from(selectedIds) }),
@@ -82,7 +83,7 @@ const Navbar = () => {
   const handleDeleteAll = async () => {
     try {
       const token = localStorage.getItem('token');
-      await fetch(`${import.meta.env.VITE_API_URL}/api/notifications`, {
+      await fetch(`${API_BASE_URL}/api/notifications`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ deleteAll: true }),
@@ -165,6 +166,7 @@ const Navbar = () => {
     { path: '/contact', label: 'Contact' },
   ];
 
+  const storefrontHome = ['/', '/view-website'].includes(location.pathname);
   const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
@@ -198,7 +200,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className={`sticky top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white/95 backdrop-blur-md shadow-lg py-2' : 'bg-white py-4'}`}>
+    <nav className={`${storefrontHome ? 'gd-home-nav' : ''} sticky top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white/95 backdrop-blur-md shadow-lg py-2' : 'bg-white py-4'}`}>
       <div className="container-custom">
         <div className="flex justify-between items-center h-12">
           {/* Logo */}
@@ -418,8 +420,8 @@ const Navbar = () => {
               </Link>
             </div>
 
-            {/* Profile Dropdown */}
-            <div className="relative profile-dropdown-container">
+            {/* Profile Dropdown (hidden on mobile; Profile is in BottomNav) */}
+            <div className="hidden md:block relative profile-dropdown-container">
               <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className={`text-gray-600 hover:text-[var(--color-primary)] transition-all p-2 rounded-full ${isProfileOpen ? 'bg-purple-50 text-[var(--color-primary)]' : ''}`}
@@ -487,7 +489,9 @@ const Navbar = () => {
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="lg:hidden text-gray-900 p-1"
+              aria-label="Navigation menu"
+              aria-expanded={isOpen}
+              className={`${storefrontHome ? '' : 'lg:hidden'} text-gray-900 p-1`}
             >
               {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -496,7 +500,7 @@ const Navbar = () => {
 
         {/* Mobile Menu Overlay */}
         {isOpen && (
-          <div className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 py-6 px-4 animate-slide-up shadow-2xl overflow-y-auto max-h-[85vh] z-50">
+          <div className={`${storefrontHome ? '' : 'lg:hidden'} absolute top-full left-0 w-full bg-white border-b border-gray-100 py-6 px-4 animate-slide-up shadow-2xl overflow-y-auto max-h-[85vh] z-50`}>
             <div className="flex flex-col space-y-2">
               {navLinks.map((link) => (
                 <div key={link.path}>

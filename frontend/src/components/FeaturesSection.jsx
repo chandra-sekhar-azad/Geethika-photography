@@ -6,7 +6,7 @@ const FeaturesSection = () => {
       icon: Pencil,
       title: 'Personalized Designs',
       description: 'Expert designers helping you create something truly unique and personal.',
-      color: '#9D4E8D'
+      color: '#1766ab'
     },
     {
       icon: Lightbulb,

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import CategoryCard from './CategoryCard';
 import { fullUrl } from '../lib/utils';
 
+import { API_BASE_URL } from '../utils/api';
 const CategoriesSection = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
@@ -14,7 +15,7 @@ const CategoriesSection = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/categories`);
+      const response = await fetch(`${API_BASE_URL}/api/categories`);
       if (response.ok) {
         const data = await response.json();
         setCategories(data.categories || []);

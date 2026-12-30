@@ -57,9 +57,8 @@ jobs:
           set ftp:ssl-allow no
           set net:timeout 30
           set net:max-retries 3
-          mirror -R --no-perms --exclude node_modules/ --exclude .env --exclude uploads/ backend/ /domains/geethikadigitalworld.com/nodejs/
+          mirror -R --no-perms --exclude public/ --exclude node_modules/ --exclude .env --exclude uploads/ backend/ /domains/geethikadigitalworld.com/nodejs/
           mkdir -p /domains/geethikadigitalworld.com/nodejs/tmp
           put backend/tmp/restart.txt -o /domains/geethikadigitalworld.com/nodejs/tmp/restart.txt
           quit
           EOF
-        continue-on-error: true

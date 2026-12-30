@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Image as ImageIcon, Save, X } from 'lucide-react';
 
+import { API_BASE_URL } from '../../utils/api';
 const ServiceManagement = () => {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +22,7 @@ const ServiceManagement = () => {
 
   const fetchServices = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/services`);
+      const response = await fetch(`${API_BASE_URL}/api/services`);
       const data = await response.json();
       setServices(data.services || []);
     } catch (error) {
@@ -65,8 +66,8 @@ const ServiceManagement = () => {
       }
 
       const url = editingService
-        ? `${import.meta.env.VITE_API_URL}/api/services/${editingService.id}`
-        : `${import.meta.env.VITE_API_URL}/api/services`;
+        ? `${API_BASE_URL}/api/services/${editingService.id}`
+        : `${API_BASE_URL}/api/services`;
 
       const method = editingService ? 'PUT' : 'POST';
 
@@ -115,7 +116,7 @@ const ServiceManagement = () => {
         return;
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/services/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/services/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`

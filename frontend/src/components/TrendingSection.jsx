@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SimpleProductCard from './SimpleProductCard';
+import { API_BASE_URL } from '../utils/api';
 
 const FADE_MS = 200;
 
@@ -18,7 +19,7 @@ const TrendingSection = () => {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`${import.meta.env.VITE_API_URL}/api/products?limit=100&valentine=true`, {
+    fetch(`${API_BASE_URL}/api/products?limit=100&valentine=true`, {
       signal: controller.signal,
     })
       .then((r) => r.json())

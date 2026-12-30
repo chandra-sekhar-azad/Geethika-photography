@@ -1,14 +1,24 @@
 import { useState, useEffect } from 'react';
-import { Download, Upload, X, Image as ImageIcon, CheckCircle, XCircle, MapPin, Phone, Mail, DollarSign, AlertCircle, FileText } from 'lucide-react';
+import { Download, Upload, X, Image as ImageIcon, CheckCircle, XCircle, MapPin, Phone, Mail, DollarSign, AlertCircle, FileText, Calendar } from 'lucide-react';
 import { fullUrl } from '../lib/utils';
+import { API_BASE_URL } from '../utils/api';
 
-const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
+const toDateInputValue = (val) => {
+  if (!val) return '';
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0];
+};
+
+const OrderDetailsModal = ({ order, onClose, onUpdateStatus, onUpdateExpectedDelivery }) => {
   const [designs, setDesigns] = useState({});
   const [uploadingDesign, setUploadingDesign] = useState(null);
   const [designFile, setDesignFile] = useState(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [statusUpdateError, setStatusUpdateError] = useState(null);
   const [updatedOrder, setUpdatedOrder] = useState(order);
+  const [deliveryDate, setDeliveryDate] = useState(() => toDateInputValue(order?.expected_delivery_date));
+  const [savingDeliveryDate, setSavingDeliveryDate] = useState(false);
+  const [deliveryMessage, setDeliveryMessage] = useState(null);
 
   useEffect(() => {
     if (updatedOrder?.items) {
@@ -17,7 +27,7 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
           const token = localStorage.getItem('token');
           const itemId = item._id || item.id;
           if (!itemId) return;
-          const response = await fetch(`${import.meta.env.VITE_API_URL}/api/designs/order-item/${itemId}`, {
+          const response = await fetch(`${API_BASE_URL}/api/designs/order-item/${itemId}`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -45,7 +55,7 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
       setUploadingDesign(orderItemId);
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/designs/upload/${orderItemId}`,
+        `${API_BASE_URL}/api/designs/upload/${orderItemId}`,
         {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` },
@@ -109,6 +119,45 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
     return textInputValues[0] || '';
   };
 
+  const handleDeliveryDateSave = async (nextDate = deliveryDate) => {
+    setSavingDeliveryDate(true);
+    setDeliveryMessage(null);
+    setStatusUpdateError(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const orderId = updatedOrder.id || updatedOrder._id;
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          expected_delivery_date: nextDate || null
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const savedOrder = data.order || { ...updatedOrder, expected_delivery_date: nextDate || null };
+        setUpdatedOrder(savedOrder);
+        setDeliveryDate(toDateInputValue(savedOrder.expected_delivery_date));
+        setDeliveryMessage(nextDate ? 'Delivery date saved' : 'Delivery date cleared');
+        if (onUpdateExpectedDelivery) {
+          onUpdateExpectedDelivery(orderId, savedOrder.expected_delivery_date);
+        }
+      } else {
+        setStatusUpdateError('Failed to update expected delivery date');
+      }
+    } catch (error) {
+      console.error('Error updating expected delivery date:', error);
+      setStatusUpdateError('Error updating expected delivery date');
+    } finally {
+      setSavingDeliveryDate(false);
+    }
+  };
+
   const handleStatusUpdate = async (newStatus) => {
     if (newStatus === updatedOrder.order_status) return;
 
@@ -118,7 +167,7 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/orders/${updatedOrder.id || updatedOrder._id}/status`,
+        `${API_BASE_URL}/api/orders/${updatedOrder.id || updatedOrder._id}/status`,
         {
           method: 'PATCH',
           headers: {
@@ -163,13 +212,13 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
     const address = [o.shipping_address || o.shipping_info?.address, o.shipping_info?.city, o.shipping_info?.state, o.shipping_info?.pincode].filter(Boolean).join(', ');
     const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Invoice - ${o.order_number}</title>
     <style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#222;background:#fff;}
-    .page{max-width:720px;margin:0 auto;padding:40px 32px;}.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #9D4E8D;padding-bottom:20px;margin-bottom:28px;}
-    .brand-name{font-size:22px;font-weight:800;color:#9D4E8D;}.brand-sub{font-size:11px;color:#888;margin-top:2px;}.brand-contact{font-size:11px;color:#555;margin-top:6px;line-height:1.6;}
-    .invoice-title{font-size:28px;font-weight:800;color:#222;text-align:right;}.invoice-meta{font-size:11px;color:#888;text-align:right;margin-top:4px;}.invoice-num{font-size:13px;font-weight:700;color:#9D4E8D;text-align:right;margin-top:2px;}
-    .section{display:flex;gap:24px;margin-bottom:24px;}.box{flex:1;background:#f9f6fb;border-radius:8px;padding:14px 16px;}.box-title{font-size:10px;font-weight:700;text-transform:uppercase;color:#9D4E8D;letter-spacing:1px;margin-bottom:8px;}.box p{font-size:12px;color:#333;line-height:1.7;}
-    table{width:100%;border-collapse:collapse;margin-bottom:20px;}thead tr{background:#9D4E8D;color:#fff;}thead th{padding:10px 8px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;}
+    .page{max-width:720px;margin:0 auto;padding:40px 32px;}.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1766ab;padding-bottom:20px;margin-bottom:28px;}
+    .brand-name{font-size:22px;font-weight:800;color:#1766ab;}.brand-sub{font-size:11px;color:#888;margin-top:2px;}.brand-contact{font-size:11px;color:#555;margin-top:6px;line-height:1.6;}
+    .invoice-title{font-size:28px;font-weight:800;color:#222;text-align:right;}.invoice-meta{font-size:11px;color:#888;text-align:right;margin-top:4px;}.invoice-num{font-size:13px;font-weight:700;color:#1766ab;text-align:right;margin-top:2px;}
+    .section{display:flex;gap:24px;margin-bottom:24px;}.box{flex:1;background:#f9f6fb;border-radius:8px;padding:14px 16px;}.box-title{font-size:10px;font-weight:700;text-transform:uppercase;color:#1766ab;letter-spacing:1px;margin-bottom:8px;}.box p{font-size:12px;color:#333;line-height:1.7;}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px;}thead tr{background:#1766ab;color:#fff;}thead th{padding:10px 8px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;}
     tbody tr:nth-child(even){background:#fdf7ff;}.totals{margin-left:auto;width:260px;}.totals-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #f0f0f0;}
-    .totals-row.grand{border-top:2px solid #9D4E8D;border-bottom:none;margin-top:4px;padding-top:10px;font-weight:800;font-size:16px;color:#9D4E8D;}
+    .totals-row.grand{border-top:2px solid #1766ab;border-bottom:none;margin-top:4px;padding-top:10px;font-weight:800;font-size:16px;color:#1766ab;}
     .footer{margin-top:40px;text-align:center;font-size:11px;color:#aaa;border-top:1px solid #eee;padding-top:16px;}.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#d4edda;color:#155724;}
     @media print{body{-webkit-print-color-adjust:exact;}}</style></head><body>
     <div class="page">
@@ -209,7 +258,7 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
           <div className="flex items-center gap-3">
             <button
               onClick={downloadInvoice}
-              className="flex items-center gap-2 px-4 py-2 bg-[#9D4E8D] text-white rounded-lg hover:bg-[#7d3a6d] transition-colors text-sm font-semibold"
+              className="flex items-center gap-2 px-4 py-2 bg-[#1766ab] text-white rounded-lg hover:bg-[#125088] transition-colors text-sm font-semibold"
             >
               <FileText className="w-4 h-4" />
               Download Invoice
@@ -236,6 +285,7 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
               <p className="text-xs text-purple-600 font-semibold uppercase mb-1">Payment Status</p>
               <p className={`font-bold text-lg ${updatedOrder.payment_status === 'paid' ? 'text-green-600' : 'text-yellow-600'}`}>
                 {updatedOrder.payment_status?.toUpperCase()}
+                {updatedOrder.fulfillment_review && <span className="block text-amber-700">Stock allocation requires review</span>}
               </p>
             </div>
           </div>
@@ -316,6 +366,7 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
                         )}
                         <div>
                           <p className="font-bold text-gray-900 text-lg">{item.product_name}</p>
+                      {item.size && <p>Size: {item.size}</p>}
                           <p className="text-sm text-gray-600 mt-1">Quantity: <span className="font-semibold">{item.quantity}</span></p>
                           <p className="text-sm text-gray-600">Price per unit: <span className="font-semibold">₹{parseFloat(item.price).toLocaleString()}</span></p>
                         </div>
@@ -542,6 +593,47 @@ const OrderDetailsModal = ({ order, onClose, onUpdateStatus }) => {
                   )}
                   {updatingStatus && (
                     <p className="mt-2 text-xs text-indigo-600">Updating status...</p>
+                  )}
+                </div>
+
+                {/* Expected Delivery Date Section */}
+                <div className="border-t pt-3 mt-3">
+                  <p className="text-xs text-gray-600 font-semibold uppercase mb-2 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                    Expected Delivery Date
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="date"
+                      value={deliveryDate}
+                      onChange={(e) => setDeliveryDate(e.target.value)}
+                      disabled={savingDeliveryDate}
+                      className="flex-1 min-w-[140px] px-3 py-2 border border-indigo-300 rounded bg-white text-sm font-medium text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:bg-gray-100"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleDeliveryDateSave(deliveryDate)}
+                      disabled={savingDeliveryDate}
+                      className="px-3 py-2 bg-indigo-600 text-white rounded text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50"
+                    >
+                      {savingDeliveryDate ? 'Saving...' : 'Save'}
+                    </button>
+                    {updatedOrder.expected_delivery_date && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeliveryDate('');
+                          handleDeliveryDateSave('');
+                        }}
+                        disabled={savingDeliveryDate}
+                        className="px-2.5 py-2 border border-gray-300 bg-white text-gray-600 rounded text-xs hover:bg-gray-50 disabled:opacity-50"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  {deliveryMessage && (
+                    <p className="mt-2 text-xs text-green-700">{deliveryMessage}</p>
                   )}
                 </div>
               </div>

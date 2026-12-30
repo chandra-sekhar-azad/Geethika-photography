@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, Search, X } from 'lucide-react';
-import { getAuthHeaders, isAuthenticated, isAdmin } from '../../utils/api';
+import { API_BASE_URL, getAuthHeaders, isAuthenticated, isAdmin } from '../../utils/api';
 
 const ProductManagement = () => {
   const [products, setProducts] = useState([]);
@@ -20,6 +20,7 @@ const ProductManagement = () => {
     price: '',
     discount: 0,
     stock_quantity: 0,
+    max_customization_images: 1,
     valentine_special: false,
     special_offer: false,
     customizable: false,
@@ -61,7 +62,7 @@ const ProductManagement = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/products`);
+      const response = await fetch(`${API_BASE_URL}/api/products`);
       const data = await response.json();
       // Ensure all products have special_offer field (default to false if missing)
       const productsWithDefaults = (data.products || []).map(product => ({
@@ -79,7 +80,7 @@ const ProductManagement = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/categories`);
+      const response = await fetch(`${API_BASE_URL}/api/categories`);
       const data = await response.json();
       setCategories(data.categories || []);
     } catch (error) {
@@ -203,8 +204,8 @@ const ProductManagement = () => {
 
     try {
       const url = editingProduct
-        ? `${import.meta.env.VITE_API_URL}/api/products/${editingProduct.id}`
-        : `${import.meta.env.VITE_API_URL}/api/products`;
+        ? `${API_BASE_URL}/api/products/${editingProduct.id}`
+        : `${API_BASE_URL}/api/products`;
 
       const formDataToSend = new FormData();
       
@@ -289,7 +290,7 @@ const ProductManagement = () => {
     console.log('Using token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/products/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/products/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -335,6 +336,7 @@ const ProductManagement = () => {
       category_id: pCatId || '',
       price: product.price,
       discount: product.discount || 0,
+      max_customization_images: product.max_customization_images ?? 1,
       stock_quantity: product.stock_quantity || 0,
       valentine_special: product.valentine_special ?? false,
       special_offer: product.special_offer ?? false,
@@ -387,6 +389,7 @@ const ProductManagement = () => {
       price: '',
       discount: 0,
       stock_quantity: 0,
+      max_customization_images: 1,
       valentine_special: false,
       special_offer: false,
       customizable: false,
@@ -979,6 +982,13 @@ const ProductManagement = () => {
                             Customer must upload an image to customize this product
                           </p>
                         </div>
+
+                        <label className="block text-sm font-medium">Maximum customer photos per customized item
+                          <input type="number" min="1" step="1" required
+                            value={formData.max_customization_images}
+                            onChange={e => setFormData({ ...formData, max_customization_images: e.target.value })}
+                            className="block w-28 mt-2 rounded-lg border px-3 py-2" />
+                        </label>
 
                         {/* Text Input Fields */}
                         <div>

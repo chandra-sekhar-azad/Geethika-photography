@@ -51,7 +51,7 @@ const WishlistPage = () => {
         <div className="container-custom">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="max-w-2xl">
-              <span className="bg-[#FCE4EC] text-[#9D4E8D] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">
+              <span className="bg-[#FCE4EC] text-[#1766ab] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">
                 Your Selection
               </span>
               <h1 className="text-6xl font-display font-bold text-gray-900 mb-6">Saved Treasures</h1>
@@ -100,7 +100,7 @@ const WishlistPage = () => {
                 <div className="flex gap-3">
                   <button
                     onClick={() => handleAddToCart(product)}
-                    className="flex-1 py-3 bg-[#8E447E] text-white rounded-xl font-body font-bold text-xs hover:bg-[#7A3B6D] transition-all shadow-md active:scale-95"
+                    className="flex-1 py-3 bg-[#1766ab] text-white rounded-xl font-body font-bold text-xs hover:bg-[#125088] transition-all shadow-md active:scale-95"
                   >
                     {addedToCart[product.id] ? 'Added!' : 'Move to Cart'}
                   </button>

@@ -8,6 +8,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import dotenv from 'dotenv';
 import { authenticate, isAdmin } from '../middleware/auth.js';
 import Order from '../models/Order.js';
+import { ownedOrders } from '../utils/checkout.js';
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 import { sendWhatsAppMessage } from '../config/whatsapp.js';
@@ -143,8 +144,21 @@ router.post('/upload-customization', uploadCustomised.single('customizationImage
   }
 });
 
+async function requireOrderItemAccess(req, res, next) {
+  try {
+    const id = req.params.orderItemId;
+    if (!mongoose.isObjectIdOrHexString(id)) return res.sendStatus(404);
+    const admin = ['admin', 'super_admin'].includes(req.user.role);
+    const order = await Order.exists({ 'items._id': id, ...(admin ? {} : ownedOrders(req.user)) });
+    if (!order) return res.sendStatus(404);
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
 // Get design approval for an order item
-router.get('/order-item/:orderItemId', authenticate, async (req, res) => {
+router.get('/order-item/:orderItemId', authenticate, requireOrderItemAccess, async (req, res) => {
   try {
     const design = await DesignApproval.findOne({ order_item_id: req.params.orderItemId }).lean();
     if (!design) return res.status(404).json({ error: 'Design approval not found' });
@@ -183,12 +197,9 @@ router.post('/upload/:orderItemId', authenticate, isAdmin, upload.single('design
 
     if (order) {
       console.log('[Design Upload Notification Debug] Searching user with email:', order.customer_email, 'or phone:', order.customer_phone);
-      const user = await User.findOne({
-        $or: [
-          { email: order.customer_email },
-          { phone: order.customer_phone }
-        ]
-      });
+      const user = order.customer_id
+        ? await User.findById(order.customer_id)
+        : order.customer_email && await User.findOne({ email: order.customer_email });
       console.log('[Design Upload Notification Debug] User found:', user ? user.name : 'NOT FOUND');
 
       if (user) {
@@ -223,7 +234,7 @@ router.post('/upload/:orderItemId', authenticate, isAdmin, upload.single('design
 });
 
 // Customer: Approve design
-router.post('/approve/:orderItemId', authenticate, async (req, res) => {
+router.post('/approve/:orderItemId', authenticate, requireOrderItemAccess, async (req, res) => {
   try {
     const design = await DesignApproval.findOneAndUpdate(
       { order_item_id: req.params.orderItemId },
@@ -239,7 +250,7 @@ router.post('/approve/:orderItemId', authenticate, async (req, res) => {
 });
 
 // Customer: Request revision
-router.post('/request-revision/:orderItemId', authenticate, async (req, res) => {
+router.post('/request-revision/:orderItemId', authenticate, requireOrderItemAccess, async (req, res) => {
   try {
     const { feedback } = req.body;
     const design = await DesignApproval.findOneAndUpdate(

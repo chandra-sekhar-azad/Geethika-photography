@@ -3,6 +3,7 @@ import { Calendar, MapPin, User, MessageSquare, CreditCard, ArrowRight, Camera, 
 import PhoneInput from '../components/PhoneInput';
 import './ServicesPage.css';
 
+import { API_BASE_URL } from '../utils/api';
 const ServicesPage = () => {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,7 +23,7 @@ const ServicesPage = () => {
 
   const fetchServices = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/services`);
+      const response = await fetch(`${API_BASE_URL}/api/services`);
       const data = await response.json();
       setServices(data.services || []);
     } catch (error) {
@@ -59,7 +60,7 @@ const ServicesPage = () => {
       <div className="py-4 bg-white">
         <div className="container-custom">
           <div className="max-w-3xl mx-auto text-center">
-            <span className="bg-[#FCE4EC] text-[#9D4E8D] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">
+            <span className="bg-[#FCE4EC] text-[#1766ab] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">
               Experiences
             </span>
             <h1 className="text-6xl font-display font-bold text-gray-900 mb-6 leading-tight">
@@ -105,13 +106,13 @@ const ServicesPage = () => {
                         <span>Variable Duration</span>
                       </div>
                       <div className="w-1 h-1 bg-gray-200 rounded-full" />
-                      <div className="text-[#8E447E]">{service.price_range || 'Custom Quote'}</div>
+                      <div className="text-[#1766ab]">{service.price_range || 'Custom Quote'}</div>
                     </div>
                   </div>
 
                   <button
                     onClick={() => handleBooking(service)}
-                    className="w-full py-4 bg-gray-900 text-white rounded-2xl font-body font-bold text-xs uppercase tracking-widest hover:bg-[#8E447E] transition-all flex items-center justify-center gap-2 group/btn"
+                    className="w-full py-4 bg-gray-900 text-white rounded-2xl font-body font-bold text-xs uppercase tracking-widest hover:bg-[#1766ab] transition-all flex items-center justify-center gap-2 group/btn"
                   >
                     <span>Request Booking</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
@@ -131,7 +132,7 @@ const ServicesPage = () => {
             <div className="p-8 md:p-12">
               <div className="flex justify-between items-start mb-12">
                 <div>
-                  <span className="text-[10px] font-body font-bold text-[#8E447E] uppercase tracking-widest mb-2 block">Service Inquiry</span>
+                  <span className="text-[10px] font-body font-bold text-[#1766ab] uppercase tracking-widest mb-2 block">Service Inquiry</span>
                   <h2 className="text-4xl font-display font-bold text-gray-900">Book {selectedService?.name}</h2>
                 </div>
                 <button 
@@ -199,15 +200,15 @@ const ServicesPage = () => {
                 </div>
 
                 <div className="flex items-center gap-3 bg-purple-50 p-6 rounded-2xl mb-8">
-                  <CheckCircle2 className="w-5 h-5 text-[#8E447E] shrink-0" />
-                  <p className="text-xs font-body text-[#8E447E] leading-relaxed">
+                  <CheckCircle2 className="w-5 h-5 text-[#1766ab] shrink-0" />
+                  <p className="text-xs font-body text-[#1766ab] leading-relaxed">
                     Once submitted, our team will review your requirements and contact you via WhatsApp with a custom quote and availability.
                   </p>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-5 bg-[#8E447E] text-white rounded-2xl font-body font-bold text-sm uppercase tracking-widest hover:bg-[#7A3B6D] transition-all shadow-xl active:scale-95"
+                  className="w-full py-5 bg-[#1766ab] text-white rounded-2xl font-body font-bold text-sm uppercase tracking-widest hover:bg-[#125088] transition-all shadow-xl active:scale-95"
                 >
                   Send Booking Request
                 </button>

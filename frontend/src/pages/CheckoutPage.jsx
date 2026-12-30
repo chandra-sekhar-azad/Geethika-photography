@@ -194,7 +194,7 @@ const CheckoutPage = () => {
               <div className="mt-12 space-y-4">
                 <button
                   onClick={handleWhatsAppOrder}
-                  className="w-full py-5 bg-[#8E447E] text-white rounded-2xl font-body font-bold text-sm uppercase tracking-widest hover:bg-[#7A3B6D] transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3"
+                  className="w-full py-5 bg-[#1766ab] text-white rounded-2xl font-body font-bold text-sm uppercase tracking-widest hover:bg-[#125088] transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3"
                 >
                   <MessageCircle className="w-5 h-5" />
                   <span>Order via WhatsApp</span>

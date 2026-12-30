@@ -4,6 +4,7 @@ import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppFloat from './components/WhatsAppFloat';
+import BottomNav from './components/BottomNav';
 import PageTransition from './components/PageTransition';
 import AdminLayout from './components/AdminLayout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -31,6 +32,7 @@ import ContactPage from './pages/ContactPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import ProductManagement from './pages/admin/ProductManagement';
 import ServiceManagement from './pages/admin/ServiceManagement';
+import OfflineOrders from './pages/admin/OfflineOrders';
 import OrderManagement from './pages/admin/OrderManagement';
 import CustomerDatabase from './pages/admin/CustomerDatabase';
 import SalesReport from './pages/admin/SalesReport';
@@ -79,6 +81,7 @@ function App() {
                         <Route path="dashboard" element={<AdminDashboard />} />
                         <Route path="products" element={<ProductManagement />} />
                         <Route path="services" element={<ServiceManagement />} />
+                        <Route path="offline-orders" element={<OfflineOrders />} />
                         <Route path="orders" element={<OrderManagement />} />
                         <Route path="customers" element={<CustomerDatabase />} />
                         <Route path="sales-report" element={<SalesReport />} />
@@ -102,7 +105,7 @@ function App() {
 
               {/* Public Routes */}
               <Route path="/*" element={
-                <div className="min-h-screen flex flex-col">
+                <div className="min-h-screen flex flex-col pb-16 md:pb-0">
                   <Navbar />
                   <main className="grow">
                     <PageTransition>
@@ -136,6 +139,7 @@ function App() {
                   </main>
                   <Footer />
                   <WhatsAppFloat />
+                  <BottomNav />
                 </div>
               } />
             </Routes>

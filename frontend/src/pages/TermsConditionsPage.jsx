@@ -222,7 +222,7 @@ const TermsConditionsPage = () => {
           <section>
             <h2 className="text-2xl font-bold text-valentine-red mb-4">11. Governing Law</h2>
             <p className="text-gray-700">
-              These Terms shall be governed by and construed in accordance with the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in [Your City], India.
+              These Terms shall be governed by and construed in accordance with the laws of India.
             </p>
           </section>
 
@@ -243,7 +243,7 @@ const TermsConditionsPage = () => {
                 <p><strong>Business Name:</strong> Geethika Digital World</p>
                 <p><strong>Email:</strong> <a href="mailto:geethikaphotoplanet9@gmail.com" className="text-valentine-red hover:underline">geethikaphotoplanet9@gmail.com</a></p>
                 <p><strong>Phone:</strong> <a href="tel:+919492686421" className="text-valentine-red hover:underline">+91 94926 86421</a></p>
-                <p><strong>Address:</strong> 123 Main Street, City Center, Your City, State - 123456, India</p>
+                <p><strong>Address:</strong> Police Bomma Road, Bhimavaram, Andhra Pradesh 534204, India</p>
               </div>
             </div>
           </section>

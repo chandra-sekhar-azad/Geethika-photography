@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { fullUrl } from '../lib/utils';
 
+import { API_BASE_URL } from '../utils/api';
 const SpecialOffers = () => {
   const navigate = useNavigate();
   const [offers, setOffers] = useState([]);
@@ -42,7 +43,7 @@ const SpecialOffers = () => {
   useEffect(() => {
     const fetchContent = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/homepage/content`);
+        const response = await fetch(`${API_BASE_URL}/api/homepage/content`);
         const data = await response.json();
 
         if (data.success && data.content && data.content.offers && data.content.offers.length > 0) {

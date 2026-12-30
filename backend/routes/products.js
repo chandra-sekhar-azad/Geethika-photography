@@ -21,9 +21,23 @@ router.get('/', cacheMiddleware(30), async (req, res) => {
     if (valentine === 'true') filter.valentine_special = true;
 
     if (search) {
+      const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const singular = escaped.length > 3 && /s$/i.test(escaped) ? escaped.slice(0, -1) : escaped;
+      const pattern = singular !== escaped ? `(?:${escaped}|${singular})` : escaped;
+
+      const Category = (await import('../models/Category.js')).default;
+      const matchingCats = await Category.find({
+        $or: [
+          { name: { $regex: pattern, $options: 'i' } },
+          { slug: { $regex: pattern, $options: 'i' } },
+        ],
+      }).select('_id').lean();
+      const matchingCatIds = matchingCats.map((c) => c._id);
+
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { description: { $regex: pattern, $options: 'i' } },
+        ...(matchingCatIds.length > 0 ? [{ category_id: { $in: matchingCatIds } }] : []),
       ];
     }
 
@@ -87,8 +101,16 @@ router.get('/:id', cacheMiddleware(60), async (req, res) => {
   }
 });
 
+function validatePhotoLimit(req, res, next) {
+  const value = req.body.max_customization_images;
+  if (value !== undefined && (!Number.isSafeInteger(Number(value)) || Number(value) < 1)) {
+    return res.status(400).json({ error: 'Maximum customer photos must be a positive whole number.' });
+  }
+  next();
+}
+
 // Create product (admin only) — accepts main_image (1) and additional_images (up to 4) separately
-router.post('/', authenticate, isAdmin, uploadProductImages,
+router.post('/', authenticate, isAdmin, uploadProductImages, validatePhotoLimit,
   [
     body('name').trim().notEmpty(),
     body('price').isFloat({ min: 0 }),
@@ -136,6 +158,7 @@ router.post('/', authenticate, isAdmin, uploadProductImages,
         image_url,
         image_public_id,
         images,
+        max_customization_images: req.body.max_customization_images,
         customizable: toBoolean(customizable),
         customization_options: customization_options
           ? (typeof customization_options === 'string' ? JSON.parse(customization_options) : customization_options)
@@ -159,7 +182,7 @@ router.post('/', authenticate, isAdmin, uploadProductImages,
 );
 
 // Update product (admin only) — accepts main_image (1) and additional_images (up to 4) separately
-router.put('/:id', authenticate, isAdmin, uploadProductImages, async (req, res) => {
+router.put('/:id', authenticate, isAdmin, uploadProductImages, validatePhotoLimit, async (req, res) => {
   try {
     const { id } = req.params;
     const existing = await Product.findById(id);
@@ -270,6 +293,7 @@ router.put('/:id', authenticate, isAdmin, uploadProductImages, async (req, res) 
     }
 
     const updates = {
+      ...(req.body.max_customization_images !== undefined && { max_customization_images: Number(req.body.max_customization_images) }),
       ...(name && { name }),
       ...(description !== undefined && { description }),
       ...(category_id && { category_id }),

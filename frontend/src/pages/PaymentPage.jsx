@@ -11,7 +11,9 @@ const INDIAN_STATES = [
   'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
   'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
   'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
-  'West Bengal',
+  'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh',
+  'Lakshadweep', 'Puducherry',
 ];
 
 const PaymentPage = () => {
@@ -19,7 +21,9 @@ const PaymentPage = () => {
   const { cart, getCartSubtotal, getServiceCharge, getShippingCost, getFinalTotal, clearCart } = useCart();
   const { user } = useAuth();
 
+  const [preparedOrder, setPreparedOrder] = useState(null);
   const [step, setStep] = useState(1); // 1: Details, 2: Payment
+  const quote = step === 2 ? preparedOrder : null;
   const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -68,14 +72,13 @@ const PaymentPage = () => {
     if (cart.length === 0) navigate('/profile?tab=cart');
   }, [cart, navigate]);
 
-  const handleNextStep = (e) => {
+  const handleNextStep = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.address || !formData.city || !formData.pincode || !formData.state) {
       alert('Please complete your shipping information first.');
       return;
     }
-    setStep(2);
-    window.scrollTo(0, 0);
+    await prepareCheckout();
   };
 
   const handleRazorpayPayment = async (createdOrder) => {
@@ -128,12 +131,12 @@ const PaymentPage = () => {
               clearCart();
               navigate('/my-orders', { replace: true });
             } else {
-              alert('Payment verification failed. Please contact support.');
+              alert(verifyData.error || 'Payment confirmation pending. Check your order history.');
               setLoading(false);
             }
           } catch (err) {
             console.error('Verification error:', err);
-            alert('Payment verification error. Please contact support.');
+            alert('Payment confirmation pending. Check your order history before retrying.');
             setLoading(false);
           }
         },
@@ -147,7 +150,7 @@ const PaymentPage = () => {
           address: formData.address,
         },
         theme: {
-          color: '#9D4E8D',
+          color: '#1766ab',
         },
         modal: {
           ondismiss: () => {
@@ -160,17 +163,17 @@ const PaymentPage = () => {
       rzp.on('payment.failed', (response) => {
         console.error('Razorpay payment failed:', response.error);
         alert(`Payment failed: ${response.error.description}`);
-        setLoading(false);
       });
       rzp.open();
     } catch (error) {
+      setStep(1);
       console.error('Razorpay initialization error:', error);
       alert(error.message);
       setLoading(false);
     }
   };
 
-  const handleProcessPayment = async () => {
+  const prepareCheckout = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
@@ -184,15 +187,9 @@ const PaymentPage = () => {
         },
         body: JSON.stringify({
           customer_name: formData.name,
-          customer_email: formData.email,
           customer_phone: formData.phone,
-          shipping_address: `${formData.address}, ${formData.landmark ? formData.landmark + ', ' : ''}${formData.city}${formData.state ? `, ${formData.state}` : ''} - ${formData.pincode}`,
           items: cart,
-          subtotal: getCartSubtotal(),
-          shipping_cost: getShippingCost(formData.state),
-          service_charge: getServiceCharge(),
-          total: getFinalTotal(formData.state),
-          payment_method: 'razorpay',
+          previous_order_id: preparedOrder?.id,
           shipping_info: {
             address: formData.address,
             landmark: formData.landmark,
@@ -207,7 +204,10 @@ const PaymentPage = () => {
       if (!orderResponse.ok) throw new Error(orderData.error || 'Failed to create order');
 
       const { order: createdOrder } = orderData;
-      await handleRazorpayPayment(createdOrder);
+      setPreparedOrder(createdOrder);
+      setStep(2);
+      window.scrollTo(0, 0);
+      setLoading(false);
     } catch (error) {
       console.error('Payment initialization failed:', error);
       alert(error.message);
@@ -315,7 +315,7 @@ const PaymentPage = () => {
                     </select>
                   </div>
 
-                  <button type="submit" className="w-full py-5 bg-gray-900 text-white rounded-2xl font-body font-bold text-sm uppercase tracking-widest hover:bg-[var(--color-primary)] transition-all flex items-center justify-center gap-3 group">
+                  <button disabled={loading} type="submit" className="w-full py-5 bg-gray-900 text-white rounded-2xl font-body font-bold text-sm uppercase tracking-widest hover:bg-[var(--color-primary)] transition-all flex items-center justify-center gap-3 group">
                     <span>Continue to Payment</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-2" />
                   </button>
@@ -328,7 +328,7 @@ const PaymentPage = () => {
                     <h2 className="text-4xl font-display font-bold text-gray-900 mb-4 tracking-tight">Secure Payment</h2>
                     <p className="text-gray-400 font-body">Complete your purchase securely via Razorpay.</p>
                   </div>
-                  <button onClick={() => setStep(1)} className="text-[10px] font-body font-bold text-[var(--color-primary)] uppercase tracking-widest hover:underline underline-offset-4">
+                  <button disabled={loading} onClick={() => setStep(1)} className="text-[10px] font-body font-bold text-[var(--color-primary)] uppercase tracking-widest hover:underline underline-offset-4">
                     Back to info
                   </button>
                 </div>
@@ -346,7 +346,7 @@ const PaymentPage = () => {
                 </div>
 
                 <button
-                  onClick={handleProcessPayment}
+                  onClick={() => { setLoading(true); handleRazorpayPayment(quote); }}
                   disabled={loading}
                   className="w-full py-6 bg-[var(--color-primary)] text-white rounded-3xl font-body font-bold text-lg uppercase tracking-widest hover:shadow-2xl hover:shadow-purple-200 transition-all active:scale-95 flex items-center justify-center gap-4"
                 >
@@ -355,7 +355,7 @@ const PaymentPage = () => {
                   ) : (
                     <>
                       <CheckCircle2 className="w-6 h-6" />
-                      <span>Pay ₹{getFinalTotal(formData.state)} Securely</span>
+                      <span>Pay ₹{quote?.total ?? getFinalTotal(formData.state)} Securely</span>
                     </>
                   )}
                 </button>
@@ -384,8 +384,8 @@ const PaymentPage = () => {
               </h3>
 
               <div className="space-y-6 mb-10 max-h-72 overflow-y-auto pr-2">
-                {cart.map((item) => (
-                  <div key={item.id} className="flex gap-4 group">
+                {(quote ? quote.items.map(line => ({ ...line, id: line._id, name: line.product_name, image: line.product_image })) : cart).map((item, index) => (
+                  <div key={`${item.id}-${index}`} className="flex gap-4 group">
                     <div className="w-16 h-16 rounded-2xl overflow-hidden bg-gray-50 flex-shrink-0">
                       <img src={item.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={item.name} />
                     </div>
@@ -401,11 +401,11 @@ const PaymentPage = () => {
               <div className="space-y-4 pt-10 border-t border-gray-50">
                 <div className="flex justify-between text-xs font-body text-gray-400 uppercase tracking-widest">
                   <span>Subtotal</span>
-                  <span className="text-gray-900 font-bold">₹{getCartSubtotal()}</span>
+                  <span className="text-gray-900 font-bold">₹{quote?.subtotal ?? getCartSubtotal()}</span>
                 </div>
                 <div className="flex justify-between text-xs font-body text-gray-400 uppercase tracking-widest">
                   <span>Handling &amp; Platform Charges</span>
-                  <span className="text-gray-900 font-bold">₹{getServiceCharge()}</span>
+                  <span className="text-gray-900 font-bold">₹{quote?.service_charge ?? getServiceCharge()}</span>
                 </div>
                 <div className="flex justify-between text-xs font-body text-gray-400 uppercase tracking-widest">
                   <span>Shipping</span>
@@ -415,7 +415,7 @@ const PaymentPage = () => {
                 </div>
                 <div className="pt-8 flex flex-col">
                   <span className="text-[10px] font-body font-bold text-gray-400 uppercase tracking-[0.3em] mb-2 text-center">GRAND TOTAL</span>
-                  <span className="text-5xl font-display font-bold text-[var(--color-primary)] text-center tracking-tight">₹{getFinalTotal(formData.state)}</span>
+                  <span className="text-5xl font-display font-bold text-[var(--color-primary)] text-center tracking-tight">₹{quote?.total ?? getFinalTotal(formData.state)}</span>
                 </div>
               </div>
             </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { TrendingUp, Download, Calendar } from 'lucide-react';
 import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
+import { API_BASE_URL } from '../../utils/api';
 const SalesReport = () => {
   const [reportData, setReportData] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -23,7 +24,7 @@ const SalesReport = () => {
         ...(endDate && { end_date: endDate })
       });
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/admin/sales-report?${params}`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/sales-report?${params}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       

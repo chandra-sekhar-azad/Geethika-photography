@@ -10,7 +10,7 @@ const FlashRibbon = () => {
   ];
 
   return (
-    <div className="relative w-full overflow-hidden bg-gradient-to-r from-[#9D4E8D] via-[#7A3B6D] to-[#9D4E8D] py-2.5 shadow-md z-40">
+    <div className="relative w-full overflow-hidden bg-gradient-to-r from-[#1766ab] via-[#125088] to-[#1766ab] py-2.5 shadow-md z-40">
       {/* Decorative Shine Effect */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-[-20deg] animate-[pulse_3s_infinite]" />
       

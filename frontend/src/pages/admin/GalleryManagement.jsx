@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Upload, Image as ImageIcon, Edit2, Trash2, X, Plus } from 'lucide-react';
-import api from '../../utils/api';
+import api, { API_BASE_URL } from '../../utils/api';
 import { fullUrl } from '../../lib/utils';
 
 const GalleryManagement = () => {
@@ -66,7 +66,7 @@ const GalleryManagement = () => {
         }
         data.append('image', formData.image);
 
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/gallery`, {
+        const response = await fetch(`${API_BASE_URL}/api/gallery`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`

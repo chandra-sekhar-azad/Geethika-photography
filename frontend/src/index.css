@@ -72,8 +72,8 @@
 @layer base {
   :root {
     /* Primary brand colors */
-    --color-primary: #9D4E8D; /* Purple/Magenta */
-    --color-primary-dark: #7A3B6D;
+    --color-primary: #1766ab; /* Purple/Magenta */
+    --color-primary-dark: #125088;
     --color-primary-light: #C48EBC;
     
     /* Secondary/Accent colors */
@@ -94,7 +94,7 @@
     /* Semantic aliases for Tailwind/Shadcn */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
-    --primary: 312 33% 46%; /* Matches #9D4E8D approx */
+    --primary: 208 76% 38%; /* Matches #1766ab approx */
     --primary-foreground: 210 40% 98%;
     --secondary: 45 92% 67%; /* Matches #F7D060 approx */
     --secondary-foreground: 222.2 47.4% 11.2%;

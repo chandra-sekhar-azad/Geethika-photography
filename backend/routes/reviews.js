@@ -2,6 +2,7 @@ import express from 'express';
 import { body, validationResult } from 'express-validator';
 import Review from '../models/Review.js';
 import Order from '../models/Order.js';
+import { ownedOrders } from '../utils/checkout.js';
 import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router({ mergeParams: true }); // mergeParams gives access to :productId
@@ -45,7 +46,7 @@ router.get('/can-review', authenticate, async (req, res) => {
     // Check for a delivered/completed order containing this product
     // Use $elemMatch to ensure proper ObjectId comparison
     const deliveredOrder = await Order.findOne({
-      customer_email: userEmail,
+      ...ownedOrders(req.user),
       order_status: { $in: ['delivered', 'completed'] },
       items: { $elemMatch: { product_id: productId } },
     }).lean();
@@ -88,7 +89,7 @@ router.post('/',
 
       // Verify user has a delivered/completed order for this product
       const deliveredOrder = await Order.findOne({
-        customer_email: req.user.email,
+        ...ownedOrders(req.user),
         order_status: { $in: ['delivered', 'completed'] },
         items: { $elemMatch: { product_id: productId } },
       });

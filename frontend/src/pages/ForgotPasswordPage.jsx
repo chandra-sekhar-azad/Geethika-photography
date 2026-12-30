@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, ArrowLeft, Key, Lock, Eye, EyeOff, ArrowRight, CheckCircle2 } from 'lucide-react';
 
+import { API_BASE_URL } from '../utils/api';
 const ForgotPasswordPage = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState(1); // 1: Email, 2: OTP, 3: New Password
@@ -16,7 +17,7 @@ const ForgotPasswordPage = () => {
     e.preventDefault();
     setError(''); setMessage(''); setIsSubmitting(true);
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/forgot-password`, {
+      const res = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: formData.email }),
@@ -45,7 +46,7 @@ const ForgotPasswordPage = () => {
     if (formData.password.length < 6) { setError('Password must be at least 6 characters'); setIsSubmitting(false); return; }
     if (formData.password !== formData.confirmPassword) { setError('Passwords do not match'); setIsSubmitting(false); return; }
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/reset-password`, {
+      const res = await fetch(`${API_BASE_URL}/api/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: formData.email, otp: formData.otp, password: formData.password }),

@@ -6,10 +6,15 @@ const orderItemSchema = new mongoose.Schema({
   product_image: { type: String, default: null },
   quantity: { type: Number, required: true, min: 1 },
   price: { type: Number, required: true },
+  size: { type: String, default: null },
   customization: { type: mongoose.Schema.Types.Mixed, default: null },
 }, { _id: true });
 
 const orderSchema = new mongoose.Schema({
+  customer_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+  checkout_key: { type: String, index: true },
+  reserved_until: { type: Date, index: true },
+  fulfillment_review: { type: Boolean, default: false },
   order_number: { type: String, required: true, unique: true },
   customer_name: { type: String, required: true },
   customer_email: { type: String, default: null },
@@ -24,6 +29,7 @@ const orderSchema = new mongoose.Schema({
   payment_method: { type: String, default: 'paytm' },
   payment_status: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },
   order_status: { type: String, enum: ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'], default: 'pending' },
+  expected_delivery_date: { type: Date, default: null },
   paytm_order_id: { type: String, default: null },
   paytm_transaction_id: { type: String, default: null },
   paytm_transaction_status: { type: String, default: null },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Eye, EyeOff, Mail, Key } from 'lucide-react';
 
+import { API_BASE_URL } from '../utils/api';
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
 
@@ -44,7 +45,7 @@ const ResetPasswordPage = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/reset-password`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

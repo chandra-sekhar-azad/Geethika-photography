@@ -3,6 +3,7 @@ import { Star, Edit3, Heart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 
+import { API_BASE_URL } from '../utils/api';
 const getImageSrc = (url, apiUrl) => {
   if (!url) return 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop';
   return url.startsWith('http') ? url : `${apiUrl}${url}`;
@@ -13,7 +14,7 @@ const ProductCard = ({ product, showWishlist = false }) => {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const apiUrl = import.meta.env.VITE_API_URL;
+  const apiUrl = API_BASE_URL;
 
   // Only show the main image (first image) on the card
   const mainImage = (() => {
@@ -72,7 +73,7 @@ const ProductCard = ({ product, showWishlist = false }) => {
             </span>
           )}
           {product.is_handmade && (
-            <span className="bg-[#FCE4EC] text-[#9D4E8D] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+            <span className="bg-[#FCE4EC] text-[#1766ab] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
               Handmade
             </span>
           )}
@@ -127,7 +128,7 @@ const ProductCard = ({ product, showWishlist = false }) => {
         {/* Action Button */}
         <button
           onClick={handleCustomize}
-          className="w-full py-3 bg-[#8E447E] hover:bg-[#7A3B6D] text-white rounded-xl font-body font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+          className="w-full py-3 bg-[#1766ab] hover:bg-[#125088] text-white rounded-xl font-body font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
         >
           <Edit3 className="w-4 h-4" />
           <span>Customize</span>

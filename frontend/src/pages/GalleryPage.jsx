@@ -3,6 +3,7 @@ import { X, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fullUrl } from '../lib/utils';
 
+import { API_BASE_URL } from '../utils/api';
 const GalleryPage = () => {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ const GalleryPage = () => {
   const fetchGalleryImages = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/gallery`);
+      const response = await fetch(`${API_BASE_URL}/api/gallery`);
       if (response.ok) {
         const data = await response.json();
         if (data.images && data.images.length > 0) {

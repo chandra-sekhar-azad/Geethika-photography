@@ -266,7 +266,7 @@ const RefundPolicyPage = () => {
                 <p><strong>Business Name:</strong> Geethika Digital World</p>
                 <p><strong>Email:</strong> <a href="mailto:geethikaphotoplanet9@gmail.com" className="text-valentine-red hover:underline">geethikaphotoplanet9@gmail.com</a></p>
                 <p><strong>Phone:</strong> <a href="tel:+919492686421" className="text-valentine-red hover:underline">+91 94926 86421</a></p>
-                <p><strong>Address:</strong> 123 Main Street, City Center, Your City, State - 123456, India</p>
+                <p><strong>Address:</strong> Police Bomma Road, Bhimavaram, Andhra Pradesh 534204, India</p>
               </div>
             </div>
           </section>

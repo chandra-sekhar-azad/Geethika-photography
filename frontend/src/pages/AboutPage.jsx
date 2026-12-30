@@ -16,7 +16,7 @@ const AboutPage = () => {
         </div>
         
         <div className="container-custom relative flex flex-col justify-center pt-24 pb-16 md:pt-32 md:pb-20 min-h-[60vh]">
-          <span className="bg-[#FCE4EC] text-[#9D4E8D] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 md:mb-6 inline-block w-fit">
+          <span className="bg-[#FCE4EC] text-[#1766ab] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 md:mb-6 inline-block w-fit">
             Our Legacy
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-display font-bold text-gray-900 mb-4 md:mb-8 leading-[1.1]">
@@ -53,7 +53,7 @@ const AboutPage = () => {
               </div>
               {/* Floating Quote */}
               <div className="absolute -bottom-8 right-0 sm:-bottom-10 sm:-right-6 bg-white p-5 sm:p-8 rounded-2xl shadow-2xl max-w-[200px] sm:max-w-xs border border-purple-50">
-                <h4 className="text-xl sm:text-2xl font-display font-bold text-[#9D4E8D] mb-1 italic">"Art is feeling."</h4>
+                <h4 className="text-xl sm:text-2xl font-display font-bold text-[#1766ab] mb-1 italic">"Art is feeling."</h4>
                 <p className="text-[9px] sm:text-[10px] text-gray-400 font-body font-bold tracking-widest uppercase">— Geethika Studio</p>
               </div>
             </div>
@@ -91,11 +91,11 @@ const AboutPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-10">
             {/* Offering 1 */}
             <div className="bg-white rounded-[30px] md:rounded-[40px] p-7 md:p-10 shadow-xl shadow-purple-100/20 group hover:-translate-y-2 transition-all duration-500 border border-transparent hover:border-purple-100">
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-900 rounded-[24px] md:rounded-[30px] flex items-center justify-center mb-8 md:mb-10 group-hover:bg-[#8E447E] transition-colors overflow-hidden relative">
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-900 rounded-[24px] md:rounded-[30px] flex items-center justify-center mb-8 md:mb-10 group-hover:bg-[#1766ab] transition-colors overflow-hidden relative">
                 <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=200&h=200&fit=crop" className="w-full h-full object-cover opacity-50 absolute" />
                 <Camera className="w-7 h-7 md:w-8 md:h-8 text-white relative z-10" />
               </div>
-              <span className="text-[10px] font-body font-bold text-[#8E447E] uppercase tracking-widest mb-3 block">Capture</span>
+              <span className="text-[10px] font-body font-bold text-[#1766ab] uppercase tracking-widest mb-3 block">Capture</span>
               <h3 className="text-xl md:text-2xl font-display font-bold text-gray-900 mb-4 md:mb-6">Professional Photoshoots</h3>
               <p className="text-gray-400 font-body text-sm leading-relaxed mb-8 md:mb-10">
                 From intimate family portraits to editorial fashion sessions, we provide a comfortable, high-end environment designed to let your personality shine.
@@ -108,11 +108,11 @@ const AboutPage = () => {
 
             {/* Offering 2 */}
             <div className="bg-white rounded-[30px] md:rounded-[40px] p-7 md:p-10 shadow-xl shadow-purple-100/20 group hover:-translate-y-2 transition-all duration-500 border border-transparent hover:border-purple-100">
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-900 rounded-[24px] md:rounded-[30px] flex items-center justify-center mb-8 md:mb-10 group-hover:bg-[#8E447E] transition-colors overflow-hidden relative">
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-900 rounded-[24px] md:rounded-[30px] flex items-center justify-center mb-8 md:mb-10 group-hover:bg-[#1766ab] transition-colors overflow-hidden relative">
                 <img src="https://images.unsplash.com/photo-1493121590231-20e4fbc07b27?w=200&h=200&fit=crop" className="w-full h-full object-cover opacity-50 absolute" />
                 <Scissors className="w-7 h-7 md:w-8 md:h-8 text-white relative z-10" />
               </div>
-              <span className="text-[10px] font-body font-bold text-[#8E447E] uppercase tracking-widest mb-3 block">Perfect</span>
+              <span className="text-[10px] font-body font-bold text-[#1766ab] uppercase tracking-widest mb-3 block">Perfect</span>
               <h3 className="text-xl md:text-2xl font-display font-bold text-gray-900 mb-4 md:mb-6">Expert Photo Editing</h3>
               <p className="text-gray-400 font-body text-sm leading-relaxed mb-8 md:mb-10">
                 Our post-production suite focuses on natural enhancement. We meticulously refine colors and textures to create a signature timeless look.
@@ -125,11 +125,11 @@ const AboutPage = () => {
 
             {/* Offering 3 */}
             <div className="bg-white rounded-[30px] md:rounded-[40px] p-7 md:p-10 shadow-xl shadow-purple-100/20 group hover:-translate-y-2 transition-all duration-500 border border-transparent hover:border-purple-100 sm:col-span-2 md:col-span-1">
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-900 rounded-[24px] md:rounded-[30px] flex items-center justify-center mb-8 md:mb-10 group-hover:bg-[#8E447E] transition-colors overflow-hidden relative">
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-900 rounded-[24px] md:rounded-[30px] flex items-center justify-center mb-8 md:mb-10 group-hover:bg-[#1766ab] transition-colors overflow-hidden relative">
                 <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop" className="w-full h-full object-cover opacity-50 absolute" />
                 <BookOpen className="w-7 h-7 md:w-8 md:h-8 text-white relative z-10" />
               </div>
-              <span className="text-[10px] font-body font-bold text-[#8E447E] uppercase tracking-widest mb-3 block">Cherish</span>
+              <span className="text-[10px] font-body font-bold text-[#1766ab] uppercase tracking-widest mb-3 block">Cherish</span>
               <h3 className="text-xl md:text-2xl font-display font-bold text-gray-900 mb-4 md:mb-6">Premium Album Design</h3>
               <p className="text-gray-400 font-body text-sm leading-relaxed mb-8 md:mb-10">
                 Heirloom-quality albums crafted with fine linens and Italian papers. Every layout is uniquely designed to tell your specific story.

@@ -15,6 +15,7 @@ const productSchema = new mongoose.Schema({
       public_id: { type: String },
     }
   ],
+  max_customization_images: { type: Number, min: 1, validate: Number.isSafeInteger, default: 1 },
   customizable: { type: Boolean, default: false },
   customization_options: { type: mongoose.Schema.Types.Mixed, default: null },
   material: { type: String, default: null, trim: true },

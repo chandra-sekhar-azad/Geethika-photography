@@ -85,7 +85,7 @@ const ContactPage = () => {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-3 py-4 px-10 bg-[#8E447E] text-white rounded-2xl font-body font-bold text-sm hover:bg-[#7A3B6D] transition-all shadow-lg active:scale-95"
+                className="inline-flex items-center gap-3 py-4 px-10 bg-[#1766ab] text-white rounded-2xl font-body font-bold text-sm hover:bg-[#125088] transition-all shadow-lg active:scale-95"
               >
                 <span>Send Inquiry</span>
                 <Send className="w-4 h-4" />

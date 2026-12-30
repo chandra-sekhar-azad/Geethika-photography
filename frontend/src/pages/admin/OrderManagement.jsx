@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Search, Eye, Plus, Trash2, Lock } from 'lucide-react';
 import OrderDetailsModal from '../../components/OrderDetailsModal';
-import PhoneInput from '../../components/PhoneInput';
+import { Link } from 'react-router-dom';
 
+import { API_BASE_URL } from '../../utils/api';
 const DELETE_PASSWORD = 'geethika@9492';
 
 // Password confirmation modal
@@ -78,7 +79,6 @@ const OrderManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPayment, setFilterPayment] = useState('all');
-  const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [deleting, setDeleting] = useState(false);
@@ -91,7 +91,7 @@ const OrderManagement = () => {
   const fetchOrders = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -106,7 +106,7 @@ const OrderManagement = () => {
   const updateOrderStatus = async (orderId, status, paymentStatus = null) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${orderId}/status`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -130,10 +130,42 @@ const OrderManagement = () => {
     }
   };
 
+  const updateExpectedDelivery = async (orderId, expectedDeliveryDate) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          expected_delivery_date: expectedDeliveryDate || null
+        })
+      });
+
+      if (response.ok) {
+        const updated = await response.json();
+        setOrders((prev) =>
+          prev.map((o) =>
+            (o.id === orderId || o._id === orderId)
+              ? { ...o, expected_delivery_date: updated.order?.expected_delivery_date ?? (expectedDeliveryDate || null) }
+              : o
+          )
+        );
+        if (selectedOrder?.id === orderId || selectedOrder?._id === orderId) {
+          setSelectedOrder(updated.order);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to update expected delivery date:', error);
+    }
+  };
+
   const viewOrderDetails = async (orderId) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${orderId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -158,7 +190,7 @@ const OrderManagement = () => {
     try {
       const token = localStorage.getItem('token');
       if (deleteModal?.type === 'single') {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${deleteModal.id}`, {
+        const res = await fetch(`${API_BASE_URL}/api/orders/${deleteModal.id}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` },
         });
@@ -169,7 +201,7 @@ const OrderManagement = () => {
           alert('Failed to delete order.');
         }
       } else if (deleteModal?.type === 'bulk') {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/orders`, {
+        const res = await fetch(`${API_BASE_URL}/api/orders`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -247,13 +279,13 @@ const OrderManagement = () => {
                 <span>Delete {selectedIds.size} selected</span>
               </button>
             )}
-            <button
-              onClick={() => setShowOfflineModal(true)}
+            <Link
+              to="/admin/offline-orders?new=1"
               className="bg-valentine-red text-white px-6 py-3 rounded-lg flex items-center space-x-2 hover:bg-valentine-darkRed transition-colors"
             >
               <Plus className="w-5 h-5" />
               <span>Add Offline Order</span>
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -312,6 +344,7 @@ const OrderManagement = () => {
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Total</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Payment</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Expected Delivery</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Booked At</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Actions</th>
               </tr>
@@ -374,6 +407,14 @@ const OrderManagement = () => {
                       {order.payment_status}
                     </span>
                   </td>
+                  <td className="px-4 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="date"
+                      value={order.expected_delivery_date ? new Date(order.expected_delivery_date).toISOString().split('T')[0] : ''}
+                      onChange={(e) => updateExpectedDelivery(order.id, e.target.value)}
+                      className="text-xs border border-gray-300 rounded px-2 py-1 text-gray-700 bg-white focus:ring-1 focus:ring-valentine-red focus:border-valentine-red"
+                    />
+                  </td>
                   <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                     {(() => {
                       const d = new Date(order.createdAt || order.created_at);
@@ -405,7 +446,7 @@ const OrderManagement = () => {
               ))}
               {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-6 py-12 text-center text-sm text-gray-400">No orders found.</td>
+                  <td colSpan={10} className="px-6 py-12 text-center text-sm text-gray-400">No orders found.</td>
                 </tr>
               )}
             </tbody>
@@ -427,203 +468,10 @@ const OrderManagement = () => {
             order={selectedOrder}
             onClose={() => setSelectedOrder(null)}
             onUpdateStatus={updateOrderStatus}
+            onUpdateExpectedDelivery={updateExpectedDelivery}
           />
         )}
 
-        {/* Offline Order Modal */}
-        {showOfflineModal && (
-          <OfflineOrderModal
-            onClose={() => setShowOfflineModal(false)}
-            onSuccess={() => {
-              setShowOfflineModal(false);
-              fetchOrders();
-            }}
-          />
-        )}
-      </div>
-    </div>
-  );
-};
-
-// Offline Order Modal Component
-const OfflineOrderModal = ({ onClose, onSuccess }) => {
-  const [formData, setFormData] = useState({
-    customer_name: '',
-    customer_phone: '',
-    customer_email: '',
-    shipping_address: '',
-    city: '',
-    state: '',
-    pincode: '',
-    payment_method: 'cash',
-    payment_status: 'pending',
-    notes: ''
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          ...formData,
-          order_type: 'offline',
-          items: [],
-          subtotal: 0,
-          total: 0
-        })
-      });
-
-      if (response.ok) {
-        onSuccess();
-      }
-    } catch (error) {
-      console.error('Failed to create offline order:', error);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Add Offline Order</h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Customer Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.customer_name}
-                  onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Phone *</label>
-                <PhoneInput
-                  required
-                  value={formData.customer_phone}
-                  onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-              <input
-                type="email"
-                value={formData.customer_email}
-                onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Address *</label>
-              <textarea
-                required
-                value={formData.shipping_address}
-                onChange={(e) => setFormData({ ...formData, shipping_address: e.target.value })}
-                rows="2"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-              />
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
-                <input
-                  type="text"
-                  value={formData.city}
-                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
-                <input
-                  type="text"
-                  value={formData.state}
-                  onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Pincode</label>
-                <input
-                  type="text"
-                  value={formData.pincode}
-                  onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
-                <select
-                  value={formData.payment_method}
-                  onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                >
-                  <option value="cash">Cash</option>
-                  <option value="card">Card</option>
-                  <option value="upi">UPI</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Payment Status</label>
-                <select
-                  value={formData.payment_status}
-                  onChange={(e) => setFormData({ ...formData, payment_status: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                >
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-              <textarea
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                rows="2"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-              />
-            </div>
-
-            <div className="flex justify-end space-x-4 pt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-6 py-2 bg-valentine-red text-white rounded-lg hover:bg-valentine-darkRed"
-              >
-                Create Order
-              </button>
-            </div>
-          </form>
-        </div>
       </div>
     </div>
   );

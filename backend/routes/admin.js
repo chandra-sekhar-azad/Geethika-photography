@@ -194,7 +194,7 @@ router.get('/customers', async (req, res) => {
 router.post('/customers',
   [
     body('name').trim().notEmpty(),
-    body('email').isEmail(),
+    body('email').optional({ checkFalsy: true }).isEmail(),
     body('phone').optional({ checkFalsy: true }),
     body('password').optional({ checkFalsy: true }).isLength({ min: 6 }),
   ],
@@ -207,13 +207,27 @@ router.post('/customers',
       }
 
       const { name, email, phone, password } = req.body;
-      const existing = await User.findOne({ email });
-      if (existing) return res.status(400).json({ error: 'Email already exists' });
+      const normalizedEmail = email ? email.trim().toLowerCase() : '';
+
+      if (normalizedEmail) {
+        const existing = await User.findOne({ email: normalizedEmail });
+        if (existing) return res.status(400).json({ error: 'Email already exists' });
+      }
 
       const defaultPassword = password || 'Customer@123';
       const hashedPassword = await bcrypt.hash(defaultPassword, 10);
 
-      const customer = await User.create({ name, email, password: hashedPassword, phone: phone || null, role: 'customer' });
+      const customerData = {
+        name,
+        password: hashedPassword,
+        phone: phone || null,
+        role: 'customer',
+      };
+      if (normalizedEmail) {
+        customerData.email = normalizedEmail;
+      }
+
+      const customer = await User.create(customerData);
 
       await logAdminAction(req, 'CREATE', 'customer', customer._id, customer.name, { created: customer });
 

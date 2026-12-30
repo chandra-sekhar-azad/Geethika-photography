@@ -1,7 +1,7 @@
 import express from 'express';
 import { body, validationResult } from 'express-validator';
 import Order from '../models/Order.js';
-import Product from '../models/Product.js';
+import { checkoutError, ownedOrders, recordPayment, reserveCheckout, resumeFulfillment } from '../utils/checkout.js';
 import { authenticate, isAdmin } from '../middleware/auth.js';
 import { logAdminAction, getChanges } from '../middleware/auditLog.js';
 import Notification from '../models/Notification.js';
@@ -9,17 +9,12 @@ import User from '../models/User.js';
 import WhatsAppTemplate from '../models/WhatsAppTemplate.js';
 import { sendWhatsAppMessage } from '../config/whatsapp.js';
 import { sendOrderConfirmationEmail, sendAdminNewOrderEmail } from '../config/email.js';
+import { invalidateCache } from '../middleware/cache.js';
 import { replaceTemplatePlaceholders } from '../utils/templateParser.js';
 import razorpay from '../config/razorpay.js';
 import crypto from 'crypto';
 
 const router = express.Router();
-
-const generateOrderNumber = () => {
-  const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 7);
-  return `ORD-${timestamp}-${random}`.toUpperCase();
-};
 
 /**
  * Sends a detailed WhatsApp order confirmation message to the customer
@@ -134,12 +129,10 @@ router.post('/create-razorpay-order', authenticate, async (req, res) => {
     // Never trust an amount sent by the browser. Charge the total on the pending
     // order that belongs to the authenticated customer instead.
     const order = await Order.findOne({
-      _id: orderId,
-      customer_email: req.user.email,
-      payment_status: 'pending',
+      _id: orderId, customer_id: req.user.id, payment_status: 'pending', reserved_until: { $gt: new Date() },
     });
     if (!order) {
-      return res.status(404).json({ error: 'Pending order not found.' });
+      return res.status(404).json({ error: 'Checkout expired. Return to shipping details to refresh your order.' });
     }
 
     const amount = Math.round(Number(order.total) * 100);
@@ -153,15 +146,20 @@ router.post('/create-razorpay-order', authenticate, async (req, res) => {
       receipt: order.order_number.slice(0, 40),
     };
 
-    const razorpayOrder = await razorpay.orders.create(options);
-    order.razorpay_order_id = razorpayOrder.id;
-    await order.save();
+    let gatewayId = order.razorpay_order_id;
+    if (!gatewayId) {
+      const created = await razorpay.orders.create(options);
+      // Concurrent retries must receive the same gateway order.
+      const stored = await Order.findOneAndUpdate(
+        { _id: orderId, razorpay_order_id: null, reserved_until: { $gt: new Date() } },
+        { razorpay_order_id: created.id }, { new: true }
+      );
+      gatewayId = stored?.razorpay_order_id || (await Order.findById(orderId))?.razorpay_order_id;
+      if (!gatewayId) return res.status(409).json({ error: 'Checkout expired. Refresh your order.' });
+    }
 
     res.json({
-      success: true,
-      order_id: razorpayOrder.id,
-      amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency,
+      success: true, order_id: gatewayId, amount, currency: 'INR',
       keyId: process.env.RAZORPAY_KEY_ID,
     });
   } catch (error) {
@@ -200,161 +198,81 @@ router.post('/verify-razorpay-payment', authenticate, async (req, res) => {
       return res.status(400).json({ error: 'Payment verification failed. Invalid signature.' });
     }
 
-    // Mark only the authenticated customer's matching pending order as paid.
-    const order = await Order.findOneAndUpdate(
-      {
-        _id: orderId,
-        customer_email: req.user.email,
-        payment_status: 'pending',
-        razorpay_order_id,
-      },
-      {
-        payment_status: 'paid',
-        order_status: 'confirmed',
-        razorpay_payment_id,
-        razorpay_order_id,
-        razorpay_signature,
-      },
-      { new: true }
-    );
-
-    if (!order) {
-      return res.status(404).json({ error: 'Pending order not found' });
-    }
-
-    console.log('✅ Razorpay payment verified for order:', order.order_number);
-
-    // Send customer (WhatsApp + Email) and admin (Email) notifications asynchronously
-    notifyOrderConfirmed(order);
-
-    res.json({ success: true, message: 'Payment verified successfully', order });
+    const order = await Order.findOne({ _id: orderId, ...ownedOrders(req.user), razorpay_order_id });
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (!razorpay) throw checkoutError('Payment gateway unavailable.', 503);
+    await settlePayment(order, await razorpay.payments.fetch(razorpay_payment_id));
+    res.json({ success: true });
   } catch (error) {
-    console.error('Razorpay verification error:', error);
-    res.status(500).json({ error: 'Payment verification failed' });
+    res.status(error.status || 500).json({ error: 'Payment confirmation pending. Check your order history before retrying.' });
   }
 });
 
-// Test Mode: Bypass payment and mark order as paid (for development/testing)
-router.post('/test-payment/:orderId', async (req, res) => {
+async function settlePayment(order, payment) {
+  const result = await recordPayment(order._id, payment);
+  if (!result.changed) return;
+  invalidateCache((key) => key.startsWith('/api/products'));
+  if (result.order.fulfillment_review) {
+    sendAdminNewOrderEmail(result.order).catch(err => console.error('Admin payment notification failed:', err.message));
+  } else {
+    notifyOrderConfirmed(result.order);
+  }
+}
+
+// Handles captured payments even when the customer closes the checkout tab.
+router.post('/razorpay-webhook', async (req, res) => {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret) return res.sendStatus(503);
+  const signature = Buffer.from(req.get('x-razorpay-signature') || '');
+  if (!Buffer.isBuffer(req.body)) return res.sendStatus(400);
+  const expected = Buffer.from(crypto.createHmac('sha256', secret).update(req.body).digest('hex'));
+  if (signature.length !== expected.length || !crypto.timingSafeEqual(signature, expected)) return res.sendStatus(401);
   try {
-    if (process.env.NODE_ENV !== 'development' && !process.env.ENABLE_TEST_PAYMENTS) {
-      return res.status(403).json({ error: 'Test payments not enabled' });
-    }
-
-    const order = await Order.findByIdAndUpdate(
-      req.params.orderId,
-      {
-        payment_status: 'paid',
-        order_status: 'confirmed',
-        razorpay_payment_id: 'TEST_MODE_SUCCESS',
-      },
-      { new: true }
-    );
-
-    if (!order) {
-      return res.status(404).json({ error: 'Order not found' });
-    }
-
-    console.log('✅ Test payment processed for order:', order.order_number);
-
-    // Send customer (WhatsApp + Email) and admin (Email) notifications asynchronously
-    notifyOrderConfirmed(order);
-
-    res.json({ success: true, message: 'Test payment successful', order });
+    const event = JSON.parse(req.body);
+    if (event.event !== 'payment.captured') return res.sendStatus(204);
+    const payment = event.payload.payment.entity;
+    if (!payment.order_id) return res.sendStatus(204);
+    const order = await Order.findOne({ razorpay_order_id: payment.order_id });
+    if (!order) return res.sendStatus(204);
+    await settlePayment(order, payment);
+    res.sendStatus(204);
   } catch (error) {
-    console.error('Test payment error:', error);
-    res.status(500).json({ error: 'Test payment failed' });
+    console.error('Payment webhook failed:', error.message);
+    res.sendStatus(500);
   }
 });
-// Create order
-router.post('/',
-  [
-    body('customer_name').trim().notEmpty(),
-    body('customer_phone').trim().notEmpty(),
-    body('shipping_address').trim().notEmpty(),
-    body('items').isArray({ min: 1 }),
-    body('total').isFloat({ min: 0 })
-  ],
-  async (req, res) => {
-    try {
-      const errors = validationResult(req);
-      if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
 
-      const {
-        customer_name, customer_email, customer_phone,
-        shipping_address, items, subtotal, shipping_cost = 0,
-        service_charge = 0, total, payment_method = 'razorpay', shipping_info
-      } = req.body;
-
-      const orderNumber = generateOrderNumber();
-
-      const shippingAddressText = shipping_address ||
-        (shipping_info ? `${shipping_info.address}, ${shipping_info.city}, ${shipping_info.state} - ${shipping_info.pincode}` : null);
-
-      // Build order items and update stock
-      const orderItems = items.map((item) => ({
-        product_id: item.product_id || item.id || null,
-        product_name: item.name,
-        product_image: item.image || item.image_url || null,
-        quantity: item.quantity,
-        price: item.price || item.finalPrice,
-        customization: item.customization || null,
-      }));
-
-      // Update stock for each product
-      for (const item of items) {
-        const pid = item.product_id || item.id;
-        if (pid) {
-          await Product.findByIdAndUpdate(pid, {
-            $inc: { stock_quantity: -item.quantity },
-          });
-        }
-      }
-
-      const order = await Order.create({
-        order_number: orderNumber,
-        customer_name,
-        customer_email,
-        customer_phone,
-        shipping_address: shippingAddressText,
-        shipping_info,
-        items: orderItems,
-        subtotal,
-        shipping_cost,
-        service_charge,
-        total,
-        payment_method: payment_method || 'razorpay',
-        payment_status: 'pending',
-        order_status: 'pending',
-      });
-
-      res.status(201).json({
-        message: 'Order created successfully',
-        order: {
-          id: order._id,
-          order_number: order.order_number,
-          total: order.total,
-          status: order.order_status,
-        },
-      });
-    } catch (error) {
-      console.error('Create order error:', error);
-      res.status(500).json({
-        error: 'Failed to create order',
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined,
-      });
-    }
+router.post('/', authenticate, [
+  body('customer_name').isString().trim().notEmpty(),
+  body('customer_phone').isString().trim().notEmpty(),
+  body('shipping_info.address').isString().trim().notEmpty(),
+  body('shipping_info.city').isString().trim().notEmpty(),
+  body('shipping_info.pincode').isString().trim().notEmpty(),
+  body('items').isArray({ min: 1 }),
+], async (req, res) => {
+  if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Provide shipping details and cart items.' });
+  try {
+    const order = await reserveCheckout(req.user, req.body);
+    res.status(201).json({ order: {
+      id: order._id, order_number: order.order_number, total: order.total, items: order.items,
+      subtotal: order.subtotal, service_charge: order.service_charge, shipping_cost: order.shipping_cost,
+    } });
+  } catch (error) {
+    console.error('Checkout failed:', error.message);
+    res.status(error.status || 500).json({ error: error.status ? error.message : 'Unable to prepare checkout.' });
   }
-);
+});
+
+const customerFields = 'order_number customer_name customer_email customer_phone shipping_address shipping_info items subtotal shipping_cost service_charge total payment_method payment_status order_status expected_delivery_date razorpay_order_id razorpay_payment_id createdAt updatedAt';
 
 // Get user's orders (authenticated)
 router.get('/my-orders', authenticate, async (req, res) => {
   try {
     const rawLimit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
     const rawOffset = Math.max(Number(req.query.offset) || 0, 0);
-    const userEmail = req.user.email;
 
-    const orders = await Order.find({ customer_email: userEmail, payment_status: 'paid' })
+
+    const orders = await Order.find({ ...ownedOrders(req.user), payment_status: 'paid' }).select(customerFields)
       .sort({ createdAt: -1 })
       .skip(rawOffset)
       .limit(rawLimit)
@@ -403,7 +321,10 @@ router.get('/', authenticate, isAdmin, async (req, res) => {
 // Get single order
 router.get('/:id', authenticate, async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).lean();
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ error: 'Order not found' });
+    const admin = ['admin', 'super_admin'].includes(req.user.role);
+    const order = await Order.findOne({ _id: req.params.id, ...(admin ? {} : ownedOrders(req.user)) })
+      .select(admin ? '-razorpay_signature -checkout_key' : customerFields).lean();
     if (!order) return res.status(404).json({ error: 'Order not found' });
     
     // Return order with all items included
@@ -419,44 +340,74 @@ router.get('/:id', authenticate, async (req, res) => {
   }
 });
 
-// Update payment status
-router.patch('/:id/payment', async (req, res) => {
-  try {
-    const { razorpay_payment_id, razorpay_signature } = req.body;
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      { razorpay_payment_id, razorpay_signature, payment_status: 'paid', order_status: 'confirmed' },
-      { new: true }
-    );
-    if (!order) return res.status(404).json({ error: 'Order not found' });
-
-    notifyOrderConfirmed(order);
-
-    res.json({ message: 'Payment updated successfully', order });
-  } catch (error) {
-    console.error('Update payment error:', error);
-    res.status(500).json({ error: 'Failed to update payment' });
-  }
-});
-
 // Update order status (admin only)
 router.patch('/:id/status', authenticate, isAdmin, async (req, res) => {
   try {
-    const { order_status, payment_status } = req.body;
+    const { order_status, payment_status, expected_delivery_date } = req.body;
     const oldOrder = await Order.findById(req.params.id);
     if (!oldOrder) return res.status(404).json({ error: 'Order not found' });
 
-    const updates = {};
-    if (order_status) updates.order_status = order_status;
-    if (payment_status) updates.payment_status = payment_status;
+    if (order_status && !Order.schema.path('order_status').enumValues.includes(order_status)) {
+      return res.status(400).json({ error: 'Invalid order status.' });
+    }
+    if (payment_status && payment_status !== oldOrder.payment_status) {
+      return res.status(400).json({ error: 'Payment status is managed by the payment gateway.' });
+    }
 
-    const order = await Order.findByIdAndUpdate(req.params.id, updates, { new: true });
+    let parsedDeliveryDate;
+    if (expected_delivery_date !== undefined) {
+      if (expected_delivery_date === null || expected_delivery_date === '') {
+        parsedDeliveryDate = null;
+      } else {
+        parsedDeliveryDate = new Date(expected_delivery_date);
+        if (Number.isNaN(parsedDeliveryDate.getTime())) {
+          return res.status(400).json({ error: 'Invalid expected delivery date.' });
+        }
+      }
+    }
+
+    let order = order_status ? await resumeFulfillment(req.params.id, order_status) : oldOrder;
+    if (order_status) {
+      invalidateCache((key) => key.startsWith('/api/products'));
+    }
+    if (expected_delivery_date !== undefined) {
+      order = await Order.findByIdAndUpdate(
+        req.params.id,
+        { expected_delivery_date: parsedDeliveryDate },
+        { new: true }
+      );
+    }
 
     const changes = getChanges(oldOrder, order);
     await logAdminAction(req, 'UPDATE', 'order', order._id, order.order_number, changes);
 
+    if (
+      parsedDeliveryDate &&
+      (!oldOrder.expected_delivery_date ||
+        oldOrder.expected_delivery_date.getTime() !== parsedDeliveryDate.getTime()) &&
+      (!order_status || oldOrder.order_status === order_status)
+    ) {
+      const user = order.customer_id
+        ? await User.findById(order.customer_id)
+        : order.customer_email && (await User.findOne({ email: order.customer_email }));
+      if (user) {
+        const formattedDelivery = parsedDeliveryDate.toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        });
+        await Notification.create({
+          user_id: user._id,
+          title: 'Expected Delivery Date Updated',
+          message: `Expected delivery date for order ${order.order_number} is ${formattedDelivery}.`,
+          type: 'order',
+          link: `/order/${order._id}`,
+        });
+      }
+    }
+
     if (order_status && oldOrder.order_status !== order_status) {
-      const user = await User.findOne({ email: order.customer_email });
+      const user = order.customer_id ? await User.findById(order.customer_id) : order.customer_email && await User.findOne({ email: order.customer_email });
       if (user) {
         let title = 'Order Update';
         let message = `Your order ${order.order_number} status has been updated to ${order_status}.`;
@@ -537,7 +488,7 @@ router.patch('/:id/status', authenticate, isAdmin, async (req, res) => {
     res.json({ message: 'Order status updated successfully', order });
   } catch (error) {
     console.error('Update order status error:', error);
-    res.status(500).json({ error: 'Failed to update order status' });
+    res.status(error.status || 500).json({ error: error.status ? error.message : 'Failed to update order status' });
   }
 });
 

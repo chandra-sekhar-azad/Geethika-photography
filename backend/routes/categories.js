@@ -21,7 +21,7 @@ router.get('/', cacheMiddleware(300), async (req, res) => {
 // Create category (admin only)
 router.post('/', authenticate, isAdmin, upload.single('image'), async (req, res) => {
   try {
-    const { name, slug, icon, is_occasion, occasion_order } = req.body;
+    const { name, slug, icon, is_occasion, occasion_order, starting_price } = req.body;
     let image_url = null;
     let image_public_id = null;
 
@@ -31,6 +31,8 @@ router.post('/', authenticate, isAdmin, upload.single('image'), async (req, res)
       image_public_id = uploadResult.publicId;
     }
 
+    const parsedPrice = starting_price !== undefined && starting_price !== '' ? Number(starting_price) : null;
+
     const category = await Category.create({
       name,
       slug: slug || name.toLowerCase().replace(/\s+/g, '-'),
@@ -39,6 +41,7 @@ router.post('/', authenticate, isAdmin, upload.single('image'), async (req, res)
       image_public_id,
       is_occasion: is_occasion === 'true' || is_occasion === true,
       occasion_order: Number(occasion_order) || 0,
+      starting_price: parsedPrice !== null && !Number.isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : null,
     });
 
     invalidateCache((key) => key.startsWith('/api/categories'));
@@ -53,7 +56,7 @@ router.post('/', authenticate, isAdmin, upload.single('image'), async (req, res)
 router.put('/:id', authenticate, isAdmin, upload.single('image'), async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, slug, icon, is_occasion, occasion_order } = req.body;
+    const { name, slug, icon, is_occasion, occasion_order, starting_price } = req.body;
 
     const existing = await Category.findById(id);
     if (!existing) return res.status(404).json({ error: 'Category not found' });
@@ -65,6 +68,17 @@ router.put('/:id', authenticate, isAdmin, upload.single('image'), async (req, re
       is_occasion: is_occasion !== undefined ? (is_occasion === 'true' || is_occasion === true) : existing.is_occasion,
       occasion_order: occasion_order !== undefined ? Number(occasion_order) : existing.occasion_order,
     };
+
+    if (starting_price !== undefined) {
+      if (starting_price === '' || starting_price === null) {
+        updates.starting_price = null;
+      } else {
+        const parsedPrice = Number(starting_price);
+        if (!Number.isNaN(parsedPrice) && parsedPrice >= 0) {
+          updates.starting_price = parsedPrice;
+        }
+      }
+    }
 
     if (req.file) {
       if (existing.image_public_id) {

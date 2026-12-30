@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fullUrl } from '../lib/utils';
+import { API_BASE_URL } from '../utils/api';
 
 const ShopByOccasionSection = () => {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const ShopByOccasionSection = () => {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/categories`);
+      const response = await fetch(`${API_BASE_URL}/api/categories`);
       if (response.ok) {
         const data = await response.json();
         const allCats = data.categories || [];
@@ -57,9 +58,11 @@ const ShopByOccasionSection = () => {
     <section className="py-4 bg-white">
       <div className="container-custom">
         {/* Section Title */}
-        <div className="text-center mb-16">
-          <p className="text-xs tracking-[0.3em] text-gray-400 font-bold mb-4">Find the perfect gift</p>
-          <h2 className="section-title">Shop by Occasion</h2>
+        <div className="text-center mb-8 md:mb-12">
+          <p className="text-xs tracking-[0.3em] text-gray-400 font-bold mb-2">Find the perfect gift</p>
+          <h2 className="section-title !text-[clamp(20px,5.2vw,42px)] whitespace-nowrap">
+            What would you like to make?
+          </h2>
         </div>
 
         {/* Circular Category Cards */}
@@ -83,10 +86,17 @@ const ShopByOccasionSection = () => {
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125"
                 />
               </div>
-              {/* Category Name */}
-              <p className="font-body text-sm font-semibold text-gray-700 transition-colors group-hover:text-[var(--color-primary)]">
-                {category.name}
-              </p>
+              {/* Category Name + Starting Price */}
+              <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                <p className="font-body text-sm font-semibold text-gray-700 transition-colors group-hover:text-[var(--color-primary)]">
+                  {category.name}
+                </p>
+                {category.starting_price !== null && category.starting_price !== undefined && category.starting_price !== '' && (
+                  <span className="text-xs font-semibold text-[var(--color-primary)] bg-purple-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    From ₹{Number(category.starting_price).toLocaleString('en-IN')}
+                  </span>
+                )}
+              </div>
             </button>
           ))}
         </div>

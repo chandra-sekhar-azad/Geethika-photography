@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Package, Clock, CheckCircle, XCircle, Eye, ShoppingBag, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+import { API_BASE_URL } from '../utils/api';
 // ── Per-product inline review form ──────────────────────────────────────────
 // productId, productName, orderId — orderId proves delivery, skip can-review check
 const ProductReviewForm = ({ productId, productName }) => {
@@ -21,7 +22,7 @@ const ProductReviewForm = ({ productId, productName }) => {
 
     // Only check if already reviewed — we already know order is delivered
     setStatus('loading');
-    fetch(`${import.meta.env.VITE_API_URL}/api/products/${productId}/reviews`, {
+    fetch(`${API_BASE_URL}/api/products/${productId}/reviews`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(r => r.json())
@@ -52,7 +53,7 @@ const ProductReviewForm = ({ productId, productName }) => {
     setSubmitting(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/products/${productId}/reviews`, {
+      const res = await fetch(`${API_BASE_URL}/api/products/${productId}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -96,7 +97,7 @@ const ProductReviewForm = ({ productId, productName }) => {
       {!open ? (
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#8E447E] border border-[#8E447E]/30 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-full transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#1766ab] border border-[#1766ab]/30 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-full transition-colors"
         >
           <Star className="w-3.5 h-3.5" />
           Write a Review
@@ -123,7 +124,7 @@ const ProductReviewForm = ({ productId, productName }) => {
               placeholder="Title (optional)"
               value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-              className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8E447E]/30"
+              className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1766ab]/30"
             />
             <textarea
               required
@@ -131,13 +132,13 @@ const ProductReviewForm = ({ productId, productName }) => {
               value={form.comment}
               onChange={e => setForm(f => ({ ...f, comment: e.target.value }))}
               rows={3}
-              className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8E447E]/30 resize-none"
+              className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1766ab]/30 resize-none"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-1.5 bg-[#8E447E] text-white text-xs font-bold rounded-lg hover:bg-[#7A3B6D] transition-colors disabled:opacity-50"
+                className="px-4 py-1.5 bg-[#1766ab] text-white text-xs font-bold rounded-lg hover:bg-[#125088] transition-colors disabled:opacity-50"
               >
                 {submitting ? 'Submitting...' : 'Submit Review'}
               </button>
@@ -176,7 +177,7 @@ const MyOrdersPage = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders/my-orders`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/my-orders`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -344,6 +345,18 @@ const MyOrdersPage = () => {
                       <p className="text-sm text-gray-600">Order Date</p>
                       <p className="font-semibold">{formatDate(order.created_at)}</p>
                     </div>
+                    {order.expected_delivery_date && (
+                      <div>
+                        <p className="text-sm text-gray-600">Expected Delivery</p>
+                        <p className="font-semibold text-green-700">
+                          {new Date(order.expected_delivery_date).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                    )}
                     <div>
                       <p className="text-sm text-gray-600">Total Amount</p>
                       <p className="font-bold text-xl text-valentine-red">₹{order.total || order.total_amount || 0}</p>
@@ -384,6 +397,7 @@ const MyOrdersPage = () => {
                             />
                             <div className="flex-1">
                               <h4 className="font-semibold">{item.product_name}</h4>
+                              {item.size && <p>Size: {item.size}</p>}
                               <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
                               {item.customization && (
                                 <p className="text-xs text-gray-500 mt-1">✨ Customized</p>

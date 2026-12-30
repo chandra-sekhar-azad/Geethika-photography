@@ -19,7 +19,7 @@ const WhatsAppFloat = () => {
   return (
     <button
       onClick={handleClick}
-      className="fixed bottom-6 right-6 bg-green-500 text-white p-3.5 rounded-full shadow-xl hover:bg-green-600 transition-all duration-300 hover:scale-110 z-50 group animate-pulse-soft"
+      className="fixed bottom-20 md:bottom-6 right-4 md:right-6 bg-green-500 text-white p-3.5 rounded-full shadow-xl hover:bg-green-600 transition-all duration-300 hover:scale-110 z-50 group animate-pulse-soft"
       aria-label="Chat on WhatsApp"
       style={{ boxShadow: '0 2px 10px rgba(34, 197, 94, 0.2)' }}
     >

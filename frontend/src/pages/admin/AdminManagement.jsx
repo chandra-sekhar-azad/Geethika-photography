@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Search, X, Shield, User } from 'lucide-react';
-import { getAuthHeaders, isAuthenticated } from '../../utils/api';
+import { getAuthHeaders, isAuthenticated, API_BASE_URL } from '../../utils/api';
 import PhoneInput from '../../components/PhoneInput';
 
 const AdminManagement = () => {
@@ -45,7 +45,7 @@ const AdminManagement = () => {
   const fetchAdmins = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/super-admin/admins`, {
+      const response = await fetch(`${API_BASE_URL}/api/super-admin/admins`, {
         headers: getAuthHeaders()
       });
 
@@ -74,8 +74,8 @@ const AdminManagement = () => {
 
     try {
       const url = editingAdmin
-        ? `${import.meta.env.VITE_API_URL}/api/super-admin/admins/${editingAdmin.id}`
-        : `${import.meta.env.VITE_API_URL}/api/super-admin/admins`;
+        ? `${API_BASE_URL}/api/super-admin/admins/${editingAdmin.id}`
+        : `${API_BASE_URL}/api/super-admin/admins`;
 
       const dataToSend = { ...formData };
       
@@ -111,7 +111,7 @@ const AdminManagement = () => {
     if (!confirm('Are you sure you want to delete this admin?')) return;
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/super-admin/admins/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/super-admin/admins/${id}`, {
         method: 'DELETE',
         headers: getAuthHeaders()
       });

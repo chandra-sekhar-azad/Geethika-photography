@@ -23,6 +23,7 @@ const AdminLayout = ({ children }) => {
     { path: '/admin/products', icon: Package, label: 'Products' },
     { path: '/admin/services', icon: Package, label: 'Services' },
     { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
+    { path: '/admin/offline-orders', icon: FileText, label: 'Offline Orders' },
     { path: '/admin/customers', icon: Users, label: 'Customers' },
     { path: '/admin/gallery', icon: Image, label: 'Gallery' },
     { path: '/admin/homepage', icon: Image, label: 'Homepage' },

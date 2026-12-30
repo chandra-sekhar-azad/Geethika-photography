@@ -8,6 +8,7 @@ const categorySchema = new mongoose.Schema({
   image_public_id: { type: String, default: null },
   is_occasion: { type: Boolean, default: false },
   occasion_order: { type: Number, default: 0 },
+  starting_price: { type: Number, default: null },
 }, { timestamps: true });
 
 export default mongoose.model('Category', categorySchema);

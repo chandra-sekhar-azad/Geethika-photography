@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Package, Upload, Save, X, Trash2, Edit } from 'lucide-react';
 import { fullUrl } from '../../lib/utils';
+import { API_BASE_URL } from '../../utils/api';
 
 const CategoryManagement = () => {
     const [categories, setCategories] = useState([]);
@@ -14,7 +15,8 @@ const CategoryManagement = () => {
         icon: '',
         image: null,
         is_occasion: false,
-        occasion_order: 0
+        occasion_order: 0,
+        starting_price: ''
     });
 
     useEffect(() => {
@@ -23,7 +25,7 @@ const CategoryManagement = () => {
 
     const fetchCategories = async () => {
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/categories`);
+            const response = await fetch(`${API_BASE_URL}/api/categories`);
             const data = await response.json();
             if (data.categories) {
                 setCategories(data.categories);
@@ -43,7 +45,8 @@ const CategoryManagement = () => {
             icon: category.icon || '',
             image: null,
             is_occasion: category.is_occasion || false,
-            occasion_order: category.occasion_order || 0
+            occasion_order: category.occasion_order || 0,
+            starting_price: category.starting_price ?? ''
         });
         setPreviewImage(category.image_url
             ? (category.image_url.startsWith('http') ? category.image_url : fullUrl(category.image_url))
@@ -59,7 +62,8 @@ const CategoryManagement = () => {
             icon: '',
             image: null,
             is_occasion: false,
-            occasion_order: 0
+            occasion_order: 0,
+            starting_price: ''
         });
         setPreviewImage(null);
         setShowModal(true);
@@ -70,7 +74,7 @@ const CategoryManagement = () => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/categories/${id}`, {
+            const response = await fetch(`${API_BASE_URL}/api/categories/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -107,14 +111,15 @@ const CategoryManagement = () => {
             submitData.append('icon', formData.icon);
             submitData.append('is_occasion', formData.is_occasion);
             submitData.append('occasion_order', formData.occasion_order);
+            submitData.append('starting_price', formData.starting_price);
 
             if (formData.image) {
                 submitData.append('image', formData.image);
             }
 
             const url = editingItem
-                ? `${import.meta.env.VITE_API_URL}/api/categories/${editingItem.id}`
-                : `${import.meta.env.VITE_API_URL}/api/categories`;
+                ? `${API_BASE_URL}/api/categories/${editingItem.id}`
+                : `${API_BASE_URL}/api/categories`;
 
             const method = editingItem ? 'PUT' : 'POST';
 
@@ -302,6 +307,22 @@ const CategoryManagement = () => {
                                         value={formData.icon}
                                         onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
                                         placeholder="e.g. 🎁"
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-primary focus:border-transparent"
+                                    />
+                                </div>
+
+                                {/* Starting From Price */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Starting From Price (₹)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="any"
+                                        value={formData.starting_price}
+                                        onChange={(e) => setFormData({ ...formData, starting_price: e.target.value })}
+                                        placeholder="e.g. 299 (optional)"
                                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-primary focus:border-transparent"
                                     />
                                 </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
+import { API_BASE_URL } from '../utils/api';
 const GalleryHomeSection = () => {
   const navigate = useNavigate();
   const [images, setImages] = useState([]);
@@ -22,7 +23,7 @@ const GalleryHomeSection = () => {
   const fetchGalleryImages = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/gallery?limit=5`);
+      const response = await fetch(`${API_BASE_URL}/api/gallery?limit=5`);
       if (response.ok) {
         const data = await response.json();
         setImages(data.images?.length > 0 ? data.images : fallbackImages);

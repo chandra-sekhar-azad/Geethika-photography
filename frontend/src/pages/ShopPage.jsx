@@ -1,81 +1,60 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Search } from 'lucide-react';
+import { API_BASE_URL } from '../utils/api';
 import ProductCard from '../components/ProductCard';
-
-const SORT_OPTIONS = [
-  { value: 'popularity', label: 'Popularity' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'newest', label: 'Newest Arrivals' },
-];
 
 const ShopPage = () => {
   const { category } = useParams();
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState(category || 'all');
+  const [params, setParams] = useSearchParams();
+  const search = params.get('search') || '';
+  const [searchInput, setSearchInput] = useState(search);
+  const selectedCategory = category || 'all';
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [sortBy, setSortBy] = useState('popularity');
-  const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
+    setSearchInput(search);
+  }, [search]);
 
   useEffect(() => {
-    fetchProducts();
-  }, [selectedCategory, sortBy]);
-
-  useEffect(() => {
-    if (category) {
-      setSelectedCategory(category);
-    } else {
-      setSelectedCategory('all');
-    }
-  }, [category]);
-
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/categories`);
-      if (response.ok) {
-        const data = await response.json();
-        setCategories(data.categories || []);
+    const controller = new AbortController();
+    const filters = new URLSearchParams();
+    if (search) filters.set('search', search);
+    if (category) filters.set('category', category);
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await fetch(API_BASE_URL + '/api/products?' + filters, { signal: controller.signal });
+        if (!res.ok) throw new Error('Catalog unavailable');
+        const data = await res.json();
+        setProducts(data.products || []);
+      } catch {
+        if (!controller.signal.aborted) setProducts([]);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
-    } catch (error) {
-      console.error('Error fetching categories:', error);
     }
-  };
-
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      let url = `${import.meta.env.VITE_API_URL}/api/products?`;
-      if (selectedCategory !== 'all') {
-        url += `category=${selectedCategory}&`;
-      }
-
-      const response = await fetch(url);
-      const data = await response.json();
-      let fetchedProducts = data.products || [];
-
-      // Manual sorting if needed (usually handled by backend, but for completeness)
-      if (sortBy === 'price_asc') fetchedProducts.sort((a, b) => a.price - b.price);
-      if (sortBy === 'price_desc') fetchedProducts.sort((a, b) => b.price - a.price);
-
-      setProducts(fetchedProducts);
-    } catch (error) {
-      console.error('Failed to fetch products:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    load();
+    return () => controller.abort();
+  }, [category, search]);
 
   const handleCategoryChange = (catId) => {
     if (catId === 'all') {
       navigate('/shop');
     } else {
       navigate(`/shop/${catId}`);
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = searchInput.trim();
+    if (trimmed) {
+      setParams({ search: trimmed });
+    } else {
+      setParams({});
     }
   };
 
@@ -120,10 +99,23 @@ const ShopPage = () => {
               </div>
             </div>
 
-            {/* Stats */}
-            <div className="flex items-center justify-between lg:justify-end gap-6 border-t lg:border-t-0 pt-4 lg:pt-0">
+            {/* Search & Stats */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between lg:justify-end gap-4 border-t lg:border-t-0 pt-4 lg:pt-0">
+              <form onSubmit={handleSearchSubmit} className="flex items-center bg-white border-2 border-gray-100 rounded-2xl px-4 py-2 focus-within:border-[var(--color-primary)]">
+                <Search className="w-4 h-4 text-gray-400 mr-2 flex-shrink-0" />
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search gifts..."
+                  className="text-sm text-gray-900 placeholder-gray-400 outline-none bg-transparent w-full sm:w-48"
+                />
+                <button type="submit" className="ml-2 text-xs font-bold text-[var(--color-primary)] uppercase">
+                  Go
+                </button>
+              </form>
               <p className="text-gray-400 font-body text-sm italic">
-                Showing {products.length} treasures
+                Showing {products.length} gifts {search && <>for “{search}”</>}
               </p>
             </div>
           </div>

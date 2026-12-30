@@ -33,7 +33,7 @@ const CartPage = () => {
     const itemsMissingImage = cart.filter(item =>
       item.customization &&
       typeof item.customization === 'object' &&
-      !item.customization.image
+      item.customization.photoRequired !== false && !item.customization.images?.length && !item.customization.image
     );
 
     if (itemsMissingImage.length > 0) {
@@ -93,7 +93,7 @@ const CartPage = () => {
                         )}
                         {item.customization?.image && (
                           <span className="px-3 py-1 bg-purple-50 text-[10px] font-body font-bold text-purple-600 uppercase tracking-widest rounded-full">
-                            PHOTO: UPLOADED
+                            Photos: {item.customization.images?.length || 1}
                           </span>
                         )}
                         {getCustomizationText(item) && (
@@ -246,7 +246,7 @@ const CartPage = () => {
                   // Navigate to the product page of the first missing item
                   navigate(`/product/${missingImageItems[0].id}`);
                 }}
-                className="flex-1 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-body font-bold text-sm hover:bg-[#7A3B6D] transition-all"
+                className="flex-1 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-body font-bold text-sm hover:bg-[#125088] transition-all"
               >
                 Upload Photo
               </button>

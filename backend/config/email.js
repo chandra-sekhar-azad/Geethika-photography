@@ -111,7 +111,7 @@ export const sendOTPEmail = async (email, otp, purpose = 'verification') => {
           background: linear-gradient(90deg, #F7D060 0%, #EAB308 50%, #F7D060 100%);
         }
         .header {
-          background: linear-gradient(145deg, #9D4E8D 0%, #7A3B6D 55%, #5C2D52 100%);
+          background: linear-gradient(145deg, #1766ab 0%, #125088 55%, #0e3d66 100%);
           color: #ffffff;
           padding: 36px 28px 32px;
           text-align: center;
@@ -158,12 +158,12 @@ export const sendOTPEmail = async (email, otp, purpose = 'verification') => {
           font-weight: 600;
           letter-spacing: 0.2em;
           text-transform: uppercase;
-          color: #9D4E8D;
+          color: #1766ab;
         }
         .otp-code {
           font-size: 34px;
           font-weight: 700;
-          color: #7A3B6D;
+          color: #125088;
           letter-spacing: 0.35em;
           margin: 12px 0 8px;
           font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -188,7 +188,7 @@ export const sendOTPEmail = async (email, otp, purpose = 'verification') => {
           color: #374151;
         }
         .signoff strong {
-          color: #7A3B6D;
+          color: #125088;
         }
         .footer {
           text-align: center;
@@ -226,7 +226,7 @@ export const sendOTPEmail = async (email, otp, purpose = 'verification') => {
               <p class="otp-expiry">Expires in 10 minutes</p>
             </div>
 
-            <p style="margin-top: 20px;"><strong style="color: #7A3B6D;">Please note</strong></p>
+            <p style="margin-top: 20px;"><strong style="color: #125088;">Please note</strong></p>
             <ul class="note-list">
               <li>Do not share this code with anyone.</li>
               <li>If you did not request this, you can safely ignore this email.</li>
@@ -314,7 +314,7 @@ export const sendWelcomeEmail = async (email, name) => {
           background: linear-gradient(90deg, #F7D060 0%, #EAB308 50%, #F7D060 100%);
         }
         .header {
-          background: linear-gradient(145deg, #9D4E8D 0%, #7A3B6D 55%, #5C2D52 100%);
+          background: linear-gradient(145deg, #1766ab 0%, #125088 55%, #0e3d66 100%);
           color: #ffffff;
           padding: 36px 28px 32px;
           text-align: center;
@@ -358,7 +358,7 @@ export const sendWelcomeEmail = async (email, name) => {
           border-left: 4px solid #F7D060;
           border-radius: 0 8px 8px 0;
           font-size: 14px;
-          color: #5C2D52;
+          color: #0e3d66;
         }
         .signoff {
           margin-top: 24px;
@@ -366,7 +366,7 @@ export const sendWelcomeEmail = async (email, name) => {
           color: #374151;
         }
         .signoff strong {
-          color: #7A3B6D;
+          color: #125088;
         }
         .footer {
           text-align: center;
@@ -393,7 +393,7 @@ export const sendWelcomeEmail = async (email, name) => {
           <div class="content">
             <h2>Hello ${name}!</h2>
             <p>Your account is ready. We are glad you are here — explore personalized gifts, studio services, and more.</p>
-            <p><strong style="color: #7A3B6D;">You can now:</strong></p>
+            <p><strong style="color: #125088;">You can now:</strong></p>
             <ul>
               <li>Shop curated products and custom keepsakes</li>
               <li>Book professional photography &amp; services</li>
@@ -455,7 +455,7 @@ const buildOrderItemsRows = (items = []) => {
       const lineTotal = qty * price;
       return `
         <tr>
-          <td style="padding:10px 12px;border-bottom:1px solid #EDE8F2;color:#1f2937;">${escapeHtml(item.product_name || 'Item')}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #EDE8F2;color:#1f2937;">${escapeHtml(item.product_name || 'Item')}${item.size ? ' (' + escapeHtml(item.size) + ')' : ''}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #EDE8F2;text-align:center;color:#4b5563;">${qty}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #EDE8F2;text-align:right;color:#1f2937;font-weight:600;">&#8377;${lineTotal.toFixed(2)}</td>
         </tr>`;
@@ -496,7 +496,7 @@ export const sendOrderConfirmationEmail = async (order) => {
       <div style="max-width:600px;margin:0 auto;padding:32px 16px;">
         <div style="background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #E5D9ED;box-shadow:0 12px 40px rgba(157,78,141,0.12);">
           <div style="height:4px;background:linear-gradient(90deg,#F7D060 0%,#EAB308 50%,#F7D060 100%);"></div>
-          <div style="background:linear-gradient(145deg,#9D4E8D 0%,#7A3B6D 55%,#5C2D52 100%);color:#ffffff;padding:32px 28px;text-align:center;">
+          <div style="background:linear-gradient(145deg,#1766ab 0%,#125088 55%,#0e3d66 100%);color:#ffffff;padding:32px 28px;text-align:center;">
             <h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:0.04em;">Order Confirmed!</h1>
             <p style="margin:8px 0 0;font-size:13px;opacity:0.92;">Geethika Digital World</p>
           </div>
@@ -515,9 +515,9 @@ export const sendOrderConfirmationEmail = async (order) => {
             <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:14px;">
               <thead>
                 <tr style="background:#FAF8FC;">
-                  <th style="padding:10px 12px;text-align:left;border-bottom:2px solid #E5D9ED;color:#7A3B6D;">Item</th>
-                  <th style="padding:10px 12px;text-align:center;border-bottom:2px solid #E5D9ED;color:#7A3B6D;">Qty</th>
-                  <th style="padding:10px 12px;text-align:right;border-bottom:2px solid #E5D9ED;color:#7A3B6D;">Amount</th>
+                  <th style="padding:10px 12px;text-align:left;border-bottom:2px solid #E5D9ED;color:#125088;">Item</th>
+                  <th style="padding:10px 12px;text-align:center;border-bottom:2px solid #E5D9ED;color:#125088;">Qty</th>
+                  <th style="padding:10px 12px;text-align:right;border-bottom:2px solid #E5D9ED;color:#125088;">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -529,25 +529,25 @@ export const sendOrderConfirmationEmail = async (order) => {
               ${subtotal !== null ? `<p style="margin:4px 0;">Subtotal: &#8377;${subtotal}</p>` : ''}
               ${Number(shippingCost) > 0 ? `<p style="margin:4px 0;">Shipping: &#8377;${shippingCost}</p>` : ''}
               ${Number(serviceCharge) > 0 ? `<p style="margin:4px 0;">Service Charge: &#8377;${serviceCharge}</p>` : ''}
-              <p style="margin:8px 0 0;font-size:16px;font-weight:700;color:#7A3B6D;">Total Paid: &#8377;${total}</p>
+              <p style="margin:8px 0 0;font-size:16px;font-weight:700;color:#125088;">Total Paid: &#8377;${total}</p>
             </div>
 
             ${order.shipping_address ? `
               <div style="background:#FAF8FC;border-left:4px solid #F7D060;padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:24px;">
-                <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#7A3B6D;">Shipping Address</p>
+                <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#125088;">Shipping Address</p>
                 <p style="margin:0;font-size:14px;color:#4b5563;">${escapeHtml(order.shipping_address)}</p>
               </div>
             ` : ''}
 
             <div style="text-align:center;margin:24px 0;">
-              <a href="${trackUrl}" style="display:inline-block;background:#9D4E8D;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:14px;">
+              <a href="${trackUrl}" style="display:inline-block;background:#1766ab;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:14px;">
                 Track Your Order
               </a>
             </div>
 
             <p style="margin:24px 0 0;font-size:14px;color:#374151;">
               Need help? Call us at <strong>+91 9492686421</strong>.<br>
-              Warm regards,<br><strong style="color:#7A3B6D;">Geethika Digital World</strong>
+              Warm regards,<br><strong style="color:#125088;">Geethika Digital World</strong>
             </p>
           </div>
           <div style="text-align:center;padding:18px 24px;background:#FAF8FC;border-top:1px solid #EDE8F2;font-size:12px;color:#6b7280;">
@@ -603,11 +603,12 @@ export const sendAdminNewOrderEmail = async (order) => {
     <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6;color:#374151;">
       <div style="max-width:600px;margin:0 auto;padding:24px 16px;">
         <div style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
-          <div style="background:#7A3B6D;color:#ffffff;padding:24px;">
+          <div style="background:#125088;color:#ffffff;padding:24px;">
             <h1 style="margin:0;font-size:20px;">New Order Received</h1>
             <p style="margin:6px 0 0;font-size:14px;opacity:0.9;">Order #${orderNumber} &bull; &#8377;${total}</p>
           </div>
           <div style="padding:24px;">
+            ${order.fulfillment_review ? '<p>Payment received after stock became unavailable. Review inventory before fulfillment.</p>' : ''}
             <h3 style="margin:0 0 10px;font-size:15px;color:#111827;">Customer Details</h3>
             <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:20px;font-size:14px;">
               <p style="margin:0 0 4px;"><strong>Name:</strong> ${escapeHtml(order.customer_name)}</p>

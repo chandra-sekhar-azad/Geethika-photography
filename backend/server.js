@@ -16,6 +16,7 @@ import connectDB from './config/database.js';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import categoryRoutes from './routes/categories.js';
+import offlineOrderRoutes from './routes/offline-orders.js';
 import orderRoutes from './routes/orders.js';
 import serviceRoutes from './routes/services.js';
 import adminRoutes from './routes/admin.js';
@@ -187,6 +188,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // Body parsing
+app.use('/api/orders/razorpay-webhook', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -241,6 +243,7 @@ app.get('/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/offline-orders', offlineOrderRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/admin', adminRoutes);

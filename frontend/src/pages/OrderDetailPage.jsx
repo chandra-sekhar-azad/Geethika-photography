@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Package, MapPin, CreditCard, Clock, CheckCircle, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+import { API_BASE_URL } from '../utils/api';
 // ── Inline review form (same logic as MyOrdersPage) ─────────────────────────
 const ProductReviewForm = ({ productId, productName }) => {
   const [status, setStatus] = useState('loading');
@@ -18,7 +19,7 @@ const ProductReviewForm = ({ productId, productName }) => {
     const token = localStorage.getItem('token');
     if (!token) { setStatus('can'); return; }
 
-    fetch(`${import.meta.env.VITE_API_URL}/api/products/${productId}/reviews`, {
+    fetch(`${API_BASE_URL}/api/products/${productId}/reviews`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(r => r.json())
@@ -42,7 +43,7 @@ const ProductReviewForm = ({ productId, productName }) => {
     setSubmitting(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/products/${productId}/reviews`, {
+      const res = await fetch(`${API_BASE_URL}/api/products/${productId}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -73,7 +74,7 @@ const ProductReviewForm = ({ productId, productName }) => {
       {!open ? (
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#8E447E] border border-[#8E447E]/30 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-full transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#1766ab] border border-[#1766ab]/30 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-full transition-colors"
         >
           <Star className="w-3.5 h-3.5" />
           Write a Review
@@ -93,13 +94,13 @@ const ProductReviewForm = ({ productId, productName }) => {
             </div>
             <input type="text" placeholder="Title (optional)" value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-              className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8E447E]/30" />
+              className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1766ab]/30" />
             <textarea required placeholder="Share your experience..." value={form.comment}
               onChange={e => setForm(f => ({ ...f, comment: e.target.value }))}
-              rows={3} className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8E447E]/30 resize-none" />
+              rows={3} className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1766ab]/30 resize-none" />
             <div className="flex gap-2">
               <button type="submit" disabled={submitting}
-                className="px-4 py-1.5 bg-[#8E447E] text-white text-xs font-bold rounded-lg hover:bg-[#7A3B6D] transition-colors disabled:opacity-50">
+                className="px-4 py-1.5 bg-[#1766ab] text-white text-xs font-bold rounded-lg hover:bg-[#125088] transition-colors disabled:opacity-50">
                 {submitting ? 'Submitting...' : 'Submit Review'}
               </button>
               <button type="button" onClick={() => setOpen(false)}
@@ -139,7 +140,7 @@ const OrderDetailPage = () => {
     try {
       setSubmittingAction(itemId);
       const token = localStorage.getItem('token');
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/designs/approve/${itemId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/designs/approve/${itemId}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -158,7 +159,7 @@ const OrderDetailPage = () => {
     try {
       setSubmittingAction(itemId);
       const token = localStorage.getItem('token');
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/designs/request-revision/${itemId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/designs/request-revision/${itemId}`, {
         method: 'POST',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -186,7 +187,7 @@ const OrderDetailPage = () => {
           const token = localStorage.getItem('token');
           const itemId = item._id || item.id;
           if (!itemId) return;
-          const response = await fetch(`${import.meta.env.VITE_API_URL}/api/designs/order-item/${itemId}`, {
+          const response = await fetch(`${API_BASE_URL}/api/designs/order-item/${itemId}`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -216,7 +217,7 @@ const OrderDetailPage = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/orders/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -316,7 +317,19 @@ const OrderDetailPage = () => {
           <div className="lg:col-span-2 space-y-6">
             {/* Order Status Timeline */}
             <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-              <h2 className="text-2xl font-bold mb-6">Order Status</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <h2 className="text-2xl font-bold">Order Status</h2>
+                {order.expected_delivery_date && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 border border-green-200 text-green-800 text-sm font-semibold">
+                    Expected Delivery:{' '}
+                    {new Date(order.expected_delivery_date).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </span>
+                )}
+              </div>
               <div className="relative">
                 <div className="flex justify-between">
                   {getStatusSteps().map((step, index) => (
@@ -371,10 +384,15 @@ const OrderDetailPage = () => {
                     />
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">{item.product_name}</h3>
+                      {item.size && <p>Size: {item.size}</p>}
                       <p className="text-gray-600">Quantity: {item.quantity}</p>
                       {item.customization && (
                         <div className="mt-2 text-sm text-gray-600">
                           <p className="font-semibold text-valentine-red">✨ Customized</p>
+                          <div className="flex flex-wrap gap-2">
+                            {(item.customization.images || (item.customization.image ? [item.customization.image] : [])).map((url, i) =>
+                              <img key={i} src={url} alt={`Customization photo ${i + 1}`} className="w-16 h-16 rounded object-cover" />)}
+                          </div>
                           {item.customization.size && (
                             <p>Size: {item.customization.size}</p>
                           )}
@@ -472,6 +490,18 @@ const OrderDetailPage = () => {
                   <span className="text-gray-600">Status</span>
                   <span className="font-semibold capitalize">{order.order_status || order.status || 'Pending'}</span>
                 </div>
+                {order.expected_delivery_date && (
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Expected Delivery</span>
+                    <span className="font-semibold text-green-700">
+                      {new Date(order.expected_delivery_date).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </span>
+                  </div>
+                )}
                 <div className="border-t pt-3 flex justify-between">
                   <span className="text-lg font-bold">Total Amount</span>
                   <span className="text-2xl font-bold text-valentine-red">
