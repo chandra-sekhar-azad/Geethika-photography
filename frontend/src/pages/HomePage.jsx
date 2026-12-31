@@ -18,6 +18,8 @@ import {
   Printer,
   Shirt,
   Cake,
+  Image as ImageIcon,
+  Box,
 } from 'lucide-react';
 import { API_BASE_URL } from '../utils/api';
 import ShopByOccasionSection from '../components/ShopByOccasionSection';
@@ -58,17 +60,19 @@ const defaultSlides = [
 ];
 
 const quickCategories = [
+  { name: 'Personalised Gifts', slug: 'personalised-gifts', icon: Sparkles },
+  { name: 'Photo Frames', slug: 'photo-frames', icon: Frame },
+  { name: 'Interior Gifts & Decor', slug: 'interior-gifts-decor', icon: Lamp },
+  { name: 'Mugs', slug: 'mugs', icon: Coffee },
+  { name: 'T-Shirts', slug: 't-shirts', icon: Shirt },
+  { name: 'Acrylic Frames', slug: 'acrylic-frames', icon: ImageIcon },
+  { name: '3D Idols', slug: '3d-idols', icon: Box },
   { name: 'Chocolate Bouquets', slug: 'chocolate-bouquets', icon: Gift },
   { name: 'Couple Gifts', slug: 'couple-gifts', icon: Heart },
   { name: 'Event Needs', slug: 'event-needs', icon: PartyPopper },
   { name: 'Flower Bouquets', slug: 'flower-bouquets', icon: Flower2 },
-  { name: 'Interior Gifts & Decor', slug: 'interior-gifts-decor', icon: Lamp },
-  { name: 'Mugs', slug: 'mugs', icon: Coffee },
-  { name: 'Personalised Gifts', slug: 'personalised-gifts', icon: Sparkles },
-  { name: 'Photo Frames', slug: 'photo-frames', icon: Frame },
   { name: 'Plants', slug: 'plants', icon: Sprout },
   { name: 'Printing Works', slug: 'printing-works', icon: Printer },
-  { name: 'T-Shirts', slug: 't-shirts', icon: Shirt },
   { name: 'Cakes', slug: 'cakes', icon: Cake },
 ];
 
