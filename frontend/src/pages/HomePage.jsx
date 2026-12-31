@@ -1,6 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Gift,
+  Heart,
+  PartyPopper,
+  Flower2,
+  Lamp,
+  Coffee,
+  Sparkles,
+  Frame,
+  Sprout,
+  Printer,
+  Shirt,
+  Cake,
+} from 'lucide-react';
 import { API_BASE_URL } from '../utils/api';
 import ShopByOccasionSection from '../components/ShopByOccasionSection';
 import TrendingSection from '../components/TrendingSection';
@@ -39,6 +57,21 @@ const defaultSlides = [
   },
 ];
 
+const quickCategories = [
+  { name: 'Chocolate Bouquets', slug: 'chocolate-bouquets', icon: Gift },
+  { name: 'Couple Gifts', slug: 'couple-gifts', icon: Heart },
+  { name: 'Event Needs', slug: 'event-needs', icon: PartyPopper },
+  { name: 'Flower Bouquets', slug: 'flower-bouquets', icon: Flower2 },
+  { name: 'Interior Gifts & Decor', slug: 'interior-gifts-decor', icon: Lamp },
+  { name: 'Mugs', slug: 'mugs', icon: Coffee },
+  { name: 'Personalised Gifts', slug: 'personalised-gifts', icon: Sparkles },
+  { name: 'Photo Frames', slug: 'photo-frames', icon: Frame },
+  { name: 'Plants', slug: 'plants', icon: Sprout },
+  { name: 'Printing Works', slug: 'printing-works', icon: Printer },
+  { name: 'T-Shirts', slug: 't-shirts', icon: Shirt },
+  { name: 'Cakes', slug: 'cakes', icon: Cake },
+];
+
 const studio = [
   { name: 'Personalised gifts', path: '/shop/personalised-gifts', image: '/assets/hero-bg.png' },
   { name: 'Photography sessions', path: '/services', image: '/assets/service-1.png' },
@@ -71,7 +104,7 @@ export default function HomePage() {
       try {
         const [productsRes, contentRes] = await Promise.all([
           fetch(API_BASE_URL + '/api/products?limit=10', { signal: controller.signal }),
-          fetch(API_BASE_URL + '/api/homepage/content', { signal: controller.signal }),
+          fetch(API_BASE_URL + '/api/homepage/content', { cache: 'no-store', signal: controller.signal }),
         ]);
 
         if (productsRes.ok) {
@@ -88,11 +121,12 @@ export default function HomePage() {
           const apiSlides = rawBanners.map((banner, idx) => ({
             id: banner._id || `banner-${idx}`,
             tag: idx === 0 ? 'Featured' : 'Special Offer',
-            title: banner.title || defaultSlides[idx % defaultSlides.length].title,
+            title: banner.title || '',
             subtitle: banner.description || '',
             cta: 'Shop Now',
             path: banner.link_url || '/shop',
             image: banner.image_url ? imageUrl(banner.image_url) : defaultSlides[idx % defaultSlides.length].image,
+            fallbackImage: defaultSlides[idx % defaultSlides.length].image,
             bg: defaultSlides[idx % defaultSlides.length].bg,
           }));
 
@@ -269,6 +303,21 @@ export default function HomePage() {
           )}
         </div>
 
+        {/* Category Icon Strip */}
+        <nav aria-label="Product categories" className="gd-cat-strip">
+          {quickCategories.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <Link key={cat.slug} to={`/shop/${cat.slug}`} className="gd-cat-chip">
+                <span className="gd-cat-icon">
+                  <Icon size={20} />
+                </span>
+                <span className="gd-cat-label">{cat.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
         {/* 1. Sliding Banner Carousel */}
         <section
           className="gd-carousel"
@@ -283,28 +332,56 @@ export default function HomePage() {
               className="gd-carousel-track"
               style={{ transform: `translateX(-${activeSlide * 100}%)` }}
             >
-              {slides.map((slide) => (
-                <Link
-                  key={slide.id}
-                  to={slide.path}
-                  className="gd-slide"
-                  style={{ background: slide.bg }}
-                >
-                  <div className="gd-slide-copy">
-                    {slide.tag && <span className="gd-slide-tag">{slide.tag}</span>}
-                    <h2>{slide.title}</h2>
-                    {slide.subtitle && <p>{slide.subtitle}</p>}
-                    <span className="gd-slide-cta">
-                      {slide.cta} <ArrowRight size={15} />
-                    </span>
-                  </div>
-                  {slide.image && (
-                    <div className="gd-slide-media">
-                      <img src={slide.image} alt="" loading="lazy" />
-                    </div>
-                  )}
-                </Link>
-              ))}
+              {slides.map((slide) => {
+                const isImageOnly = !slide.title && !slide.subtitle;
+                return (
+                  <Link
+                    key={slide.id}
+                    to={slide.path}
+                    className={`gd-slide ${isImageOnly ? 'is-image-only' : ''}`}
+                    style={isImageOnly ? undefined : { background: slide.bg }}
+                  >
+                    {isImageOnly ? (
+                      <img
+                        src={slide.image}
+                        alt="Featured banner"
+                        className="gd-slide-full-img"
+                        onError={(e) => {
+                          const fb = slide.fallbackImage || '/assets/hero-bg.png';
+                          if (!e.currentTarget.src.endsWith(fb)) {
+                            e.currentTarget.src = fb;
+                          }
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <div className="gd-slide-copy">
+                          {slide.tag && <span className="gd-slide-tag">{slide.tag}</span>}
+                          <h2>{slide.title}</h2>
+                          {slide.subtitle && <p>{slide.subtitle}</p>}
+                          <span className="gd-slide-cta">
+                            {slide.cta} <ArrowRight size={15} />
+                          </span>
+                        </div>
+                        {slide.image && (
+                          <div className="gd-slide-media">
+                            <img
+                              src={slide.image}
+                              alt=""
+                              onError={(e) => {
+                                const fb = slide.fallbackImage || '/assets/hero-bg.png';
+                                if (!e.currentTarget.src.endsWith(fb)) {
+                                  e.currentTarget.src = fb;
+                                }
+                              }}
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
 
             {slides.length > 1 && (

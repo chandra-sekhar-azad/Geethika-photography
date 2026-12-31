@@ -20,11 +20,19 @@
 .gd-search input::placeholder { color: #526b7d; }
 .gd-search button { display: grid; place-items: center; width: 44px; height: 42px; border-radius: 10px; color: #125a99; }
 .gd-search button:hover { background: #d7ebfa; }
+.gd-cat-strip { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; padding: 2px 2px 14px; margin-bottom: 6px; scrollbar-width: none; -ms-overflow-style: none; }
+.gd-cat-strip::-webkit-scrollbar { display: none; }
+.gd-cat-chip { flex: 0 0 auto; width: 78px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: #1f2937; text-align: center; }
+.gd-cat-icon { width: 46px; height: 46px; border-radius: 14px; background: #edf6fe; color: #1766ab; border: 1px solid #d2e5f5; display: grid; place-items: center; transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.gd-cat-chip:hover .gd-cat-icon { background: #1766ab; color: white; transform: translateY(-2px); }
+.gd-cat-label { font-size: 11px; font-weight: 600; line-height: 1.25; color: #374151; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .gd-heading h2 { color: #142e44; font-family: 'Outfit', 'Inter', sans-serif; letter-spacing: -.03em; margin: 0; }
 .gd-carousel { margin-bottom: 22px; }
 .gd-carousel-viewport { position: relative; overflow: hidden; border-radius: 18px; }
 .gd-carousel-track { display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
 .gd-slide { flex: 0 0 100%; min-width: 100%; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: clamp(22px, 3vw, 38px) 60px; min-height: 230px; color: white; text-decoration: none; overflow: hidden; }
+.gd-slide.is-image-only { display: block; padding: 0; height: clamp(180px, 28vw, 300px); min-height: 0; background: #f8fafc; }
+.gd-slide-full-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gd-slide-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; z-index: 1; }
 .gd-slide-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; }
 .gd-slide-copy h2 { margin: 0; font-family: 'Outfit', 'Inter', sans-serif; font-size: clamp(20px, 2.6vw, 32px); line-height: 1.18; color: white; }

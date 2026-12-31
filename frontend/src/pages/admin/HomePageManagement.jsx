@@ -7,8 +7,47 @@ const DEFAULT_HERO_IMAGE = '/assets/hero-bg.png';
 
 const resolveImageUrl = (url) => {
   if (!url) return null;
-  return url.startsWith('http') ? url : fullUrl(url);
+  if (url.startsWith('http') || url.startsWith('/assets/')) return url;
+  return fullUrl(url);
 };
+
+const compressImageIfNeeded = (file, maxDim = 1920, quality = 0.88) =>
+  new Promise((resolve) => {
+    if (!file || !file.type.startsWith('image/') || file.size <= 2 * 1024 * 1024) {
+      resolve(file);
+      return;
+    }
+    const img = new window.Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const width = Math.round(img.width * scale);
+      const height = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (blob && blob.size < file.size) {
+            const baseName = file.name.replace(/\.[^.]+$/, '') || 'banner';
+            resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+          } else {
+            resolve(file);
+          }
+        },
+        'image/jpeg',
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
 
 const HomePageManagement = () => {
   const [content, setContent] = useState([]);
@@ -84,11 +123,12 @@ const HomePageManagement = () => {
     setShowModal(true);
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFormData({ ...formData, image: file });
-      setPreviewImage(URL.createObjectURL(file));
+      const processed = await compressImageIfNeeded(file);
+      setFormData((prev) => ({ ...prev, image: processed }));
+      setPreviewImage(URL.createObjectURL(processed));
     }
   };
 
@@ -109,8 +149,6 @@ const HomePageManagement = () => {
         submitData.append('content_type', formData.content_type);
       }
 
-      submitData.append('title', formData.title);
-      submitData.append('description', formData.description);
       submitData.append('link_url', formData.link_url);
       submitData.append('display_order', formData.display_order || 0);
       submitData.append('is_active', formData.is_active);
@@ -362,32 +400,6 @@ const HomePageManagement = () => {
                   </div>
                 </div>
 
-                {/* Title */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Title
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                  />
-                </div>
-
-                {/* Description */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-valentine-red focus:border-transparent"
-                  />
-                </div>
-
                 {/* Link URL */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -465,6 +477,7 @@ const ContentCard = ({ item, onEdit, onToggleActive, onDelete }) => {
           <img
             src={resolveImageUrl(item.image_url)}
             alt={item.title || 'Hero banner'}
+            onError={(e) => { e.currentTarget.src = DEFAULT_HERO_IMAGE; }}
             className="w-24 h-24 object-cover rounded-lg"
           />
         )}
